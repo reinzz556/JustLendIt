@@ -202,7 +202,6 @@ img { max-width: 100%; display: block; }
 }
 .iconbtn:hover { background: var(--surface-2); color: var(--text); }
 .iconbtn.active { color: var(--text); background: var(--surface-2); border-color: var(--line-strong); }
-.header-cta { min-height: 44px; }
 
 /* Bottom nav (<800px) */
 .bottomnav {
@@ -285,7 +284,6 @@ img { max-width: 100%; display: block; }
   border-radius: var(--radius-card);
   padding: 20px;
 }
-.card-tight { padding: 16px; }
 .card-title { font-size: 18px; margin-bottom: 6px; }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 
@@ -742,7 +740,6 @@ img { max-width: 100%; display: block; }
 }
 .questcard .foot .link { display: inline-flex; align-items: center; gap: 4px; }
 .dist { font-family: var(--font-mono); font-size: 12px; color: var(--cyan); display: inline-flex; align-items: center; gap: 4px; }
-.chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .chipbtn {
   display: inline-flex;
   align-items: center;
@@ -1085,7 +1082,6 @@ img { max-width: 100%; display: block; }
 .confirm-box.pending .state { color: var(--amber); }
 
 /* Profile */
-.profile-grid { display: grid; gap: 16px; align-items: start; }
 .profile-card { display: grid; gap: 12px; }
 .profile-avatar {
   width: 56px;
@@ -1196,8 +1192,7 @@ img { max-width: 100%; display: block; }
   .landing { padding: 0 24px; }
   .auth-card { padding: 32px; }
   .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .form-grid .span-2 { grid-column: 1 / -1; }
-  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .step:not(:last-child)::after { display: none; }
   .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bento-item.wide { grid-column: 1 / -1; }
@@ -1205,7 +1200,6 @@ img { max-width: 100%; display: block; }
   .activity-card { grid-template-columns: 1fr auto; }
   .tx-row { grid-template-columns: 1fr auto; align-items: center; }
   .tx-side { justify-content: flex-end; }
-  .profile-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
 }
 
 @media (min-width: 800px) {
@@ -1226,7 +1220,6 @@ img { max-width: 100%; display: block; }
   }
   .bento { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .bento-item.wide { grid-column: span 2; }
-  .bento-item.tall { grid-row: span 2; }
   .welcome { grid-template-columns: 1fr auto; }
   .auth-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
   .auth-panel { order: 0; padding: 32px; }

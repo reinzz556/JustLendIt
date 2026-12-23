@@ -4,8 +4,11 @@ import { ArrowRight, ClipboardList } from "lucide-react";
 import { currentUser } from "@/lib/security";
 import { db } from "@/lib/db";
 import AppHeader from "@/components/AppHeader";
-import StatusBadge from "@/components/StatusBadge";
 import EmptyState from "@/components/EmptyState";
+import TransactionRow from "@/components/TransactionRow";
+
+const UPCOMING = ["ACCEPTED", "MEETING_SCHEDULED"];
+const ACTIVE = ["BORROWED", "RETURN_REQUESTED"];
 
 export default async function Transactions() {
   const u = await currentUser();
@@ -16,6 +19,23 @@ export default async function Transactions() {
     orderBy: { createdAt: "desc" },
     take: 50,
   });
+
+  const upcoming = rows.filter((t) => t.borrowerId === u.id && UPCOMING.includes(t.status));
+  const active = rows.filter((t) => t.borrowerId === u.id && ACTIVE.includes(t.status));
+  const lenderUpcoming = rows.filter((t) => t.lenderId === u.id && UPCOMING.includes(t.status));
+  const lenderActive = rows.filter((t) => t.lenderId === u.id && ACTIVE.includes(t.status));
+  const grouped = new Set([...upcoming, ...active, ...lenderUpcoming, ...lenderActive].map((t) => t.id));
+  const history = rows.filter((t) => !grouped.has(t.id));
+
+  const row = (t: (typeof rows)[number]) => ({
+    id: t.id,
+    title: t.quest.title || t.quest.itemName,
+    itemName: t.item.name,
+    roleLabel: t.borrowerId === u.id ? "Sebagai peminjam" : "Sebagai pemilik barang",
+    expectedReturnDate: t.expectedReturnDate,
+    status: t.status,
+  });
+
   return (
     <>
       <AppHeader active="transactions" role={u.role} />
@@ -28,23 +48,73 @@ export default async function Transactions() {
           </div>
         </div>
         {rows.length ? (
-          <div className="tx-list">
-            {rows.map((t) => (
-              <Link className="tx-row" href={`/transactions/${t.id}`} key={t.id}>
-                <div className="tx-main">
-                  <h3>{t.quest.title || t.quest.itemName}</h3>
-                  <div className="tx-meta">
-                    <span>{t.item.name}</span>
-                    <span>Sebagai {t.borrowerId === u.id ? "peminjam" : "pemilik barang"}</span>
-                    <span className="mono">Kembali {t.expectedReturnDate.toLocaleDateString("id-ID")}</span>
-                  </div>
+          <div className="stack-lg">
+            {upcoming.length > 0 && (
+              <section className="stack" style={{ gap: 12 }}>
+                <div className="sectionhead">
+                  <h2>Barang yang akan di pinjam</h2>
+                  <Link className="link" href="/transactions/akan-dipinjam">
+                    Buka halaman <ArrowRight size={14} aria-hidden="true" />
+                  </Link>
                 </div>
-                <div className="tx-side">
-                  <StatusBadge status={t.status} kind="transaction" />
-                  <ArrowRight size={16} aria-hidden="true" />
+                <div className="tx-list">
+                  {upcoming.map((t) => (
+                    <TransactionRow key={t.id} tx={row(t)} />
+                  ))}
                 </div>
-              </Link>
-            ))}
+              </section>
+            )}
+            {active.length > 0 && (
+              <section className="stack" style={{ gap: 12 }}>
+                <div className="sectionhead">
+                  <h2>Barang yang sedang ku pinjam</h2>
+                  <Link className="link" href="/transactions/sedang-dipinjam">
+                    Buka halaman <ArrowRight size={14} aria-hidden="true" />
+                  </Link>
+                </div>
+                <div className="tx-list">
+                  {active.map((t) => (
+                    <TransactionRow key={t.id} tx={row(t)} />
+                  ))}
+                </div>
+              </section>
+            )}
+            {lenderUpcoming.length > 0 && (
+              <section className="stack" style={{ gap: 12 }}>
+                <div className="sectionhead">
+                  <h2>Barang yang akan kamu pinjamkan</h2>
+                </div>
+                <div className="tx-list">
+                  {lenderUpcoming.map((t) => (
+                    <TransactionRow key={t.id} tx={row(t)} />
+                  ))}
+                </div>
+              </section>
+            )}
+            {lenderActive.length > 0 && (
+              <section className="stack" style={{ gap: 12 }}>
+                <div className="sectionhead">
+                  <h2>Barang yang sedang dipinjamkan</h2>
+                </div>
+                <div className="tx-list">
+                  {lenderActive.map((t) => (
+                    <TransactionRow key={t.id} tx={row(t)} />
+                  ))}
+                </div>
+              </section>
+            )}
+            {history.length > 0 && (
+              <section className="stack" style={{ gap: 12 }}>
+                <div className="sectionhead">
+                  <h2>Riwayat transaksi</h2>
+                </div>
+                <div className="tx-list">
+                  {history.map((t) => (
+                    <TransactionRow key={t.id} tx={row(t)} />
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
         ) : (
           <EmptyState

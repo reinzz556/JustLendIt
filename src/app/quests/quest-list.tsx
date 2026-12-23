@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Compass, MapPin, Plus, RefreshCw } from "lucide-react";
 import QuestCard from "@/components/QuestCard";
+import QuestRow from "@/components/QuestRow";
 import EmptyState from "@/components/EmptyState";
 import Skeleton from "@/components/Skeleton";
 import { CATEGORIES } from "@/components/CategoryChip";
@@ -18,9 +19,31 @@ type Q = {
   requester: { username: string; displayName: string; trustScore: number; trustSample: number };
 };
 
+export type MyQuestProp = {
+  id: string;
+  title: string | null;
+  itemName: string;
+  category: string;
+  status: string;
+  returnDate: string;
+  claim: { status: string; item: { name: string } } | null;
+};
+
+export type OfferProp = {
+  id: string;
+  item: { name: string };
+  quest: { id: string; title: string | null; itemName: string; status: string };
+};
+
 const RADII = [1, 3, 5, 10, 15, 25];
 
-export default function QuestList() {
+export default function QuestList({
+  myQuests = [],
+  offers = [],
+}: {
+  myQuests?: MyQuestProp[];
+  offers?: OfferProp[];
+}) {
   const [qs, setQs] = useState<Q[]>([]);
   const [radius, setRadius] = useState(5);
   const [category, setCategory] = useState("");
@@ -68,6 +91,43 @@ export default function QuestList() {
           Buat Quest
         </Link>
       </div>
+
+      {myQuests.length > 0 && (
+        <section id="quest-saya" className="stack" style={{ gap: 10, marginBottom: 22 }}>
+          <div className="sectionhead">
+            <h2>Quest saya</h2>
+          </div>
+          <div className="tx-list">
+            {myQuests.map((q) => (
+              <QuestRow key={q.id} quest={{ ...q, returnDate: new Date(q.returnDate) }} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {offers.length > 0 && (
+        <section className="stack" style={{ gap: 10, marginBottom: 22 }}>
+          <div className="sectionhead">
+            <h2>Tawaran barang terkirim</h2>
+          </div>
+          <div className="tx-list">
+            {offers.map((o) => (
+              <Link key={o.id} className="tx-row" href={`/quests/${o.quest.id}`}>
+                <div className="tx-main">
+                  <h3>{o.item.name}</h3>
+                  <div className="tx-meta">
+                    <span>Untuk Quest: {o.quest.title || o.quest.itemName}</span>
+                    <span>Menunggu jawaban peminta</span>
+                  </div>
+                </div>
+                <div className="tx-side">
+                  <span className="badge badge-amber">Menunggu jawaban</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="filter-bar">
         <div className="filter-row" role="group" aria-label="Radius pencarian">

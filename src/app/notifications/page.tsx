@@ -1,9 +1,18 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { Bell, BellRing, Check, CircleDot } from "lucide-react";
 import { currentUser } from "@/lib/security";
 import { db } from "@/lib/db";
 import AppHeader from "@/components/AppHeader";
 import EmptyState from "@/components/EmptyState";
+
+const NOTIF_LINKS: Record<string, { href: string; label: string }> = {
+  QUEST_CREATED: { href: "/quests#quest-saya", label: "Lihat Quest saya" },
+  QUEST_CLAIMED: { href: "/quests#quest-saya", label: "Tinjau tawaran" },
+  QUEST_ACCEPTED: { href: "/transactions", label: "Lihat transaksi" },
+  QUEST_REJECTED: { href: "/quests", label: "Lihat Quest" },
+  RETURN_REQUESTED: { href: "/transactions", label: "Lihat transaksi" },
+};
 
 export default async function Notifications() {
   const u = await currentUser();
@@ -47,6 +56,11 @@ export default async function Notifications() {
                     <p className="sub">{n.message}</p>
                     <div className="notif-meta">
                       <span className="notif-time">{n.createdAt.toLocaleString("id-ID")}</span>
+                      {NOTIF_LINKS[n.type] && (
+                        <Link className="link" href={NOTIF_LINKS[n.type].href}>
+                          {NOTIF_LINKS[n.type].label} →
+                        </Link>
+                      )}
                     </div>
                   </div>
                 </article>

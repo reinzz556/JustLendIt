@@ -65,12 +65,6 @@ export default async function LegalLayout({
           </div>
         </div>
 
-        <p className="legal-note" role="note">
-          <strong>Catatan draf:</strong> dokumen ini adalah draf operasional Just Lend It dan bukan pengganti pemeriksaan
-          ahli hukum. Identitas badan hukum penyelenggara belum dicantumkan dan perlu dikonfirmasi pengelola sebelum
-          dokumen ini dinyatakan final.
-        </p>
-
         <div className="legal-layout">
           <nav className="legal-toc card" aria-label="Daftar isi">
             <h2 className="legal-toc-title">Daftar isi</h2>

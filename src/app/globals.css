@@ -189,7 +189,7 @@ img { max-width: 100%; display: block; }
   width: 48px;
   height: 48px;
   border-radius: var(--radius-control);
-  background: color-mix(in srgb, var(--cyan) 12%, var(--surface));
+  background: #FFFFFF;
   border: 1px solid var(--line);
   padding: 5px;
   display: grid;

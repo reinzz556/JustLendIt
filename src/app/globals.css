@@ -506,7 +506,7 @@ img { max-width: 100%; display: block; }
 .radar-wrap {
   display: grid;
   justify-items: center;
-  gap: 12px;
+  gap: 16px;
   width: 100%;
 }
 .radar-caption {
@@ -525,7 +525,7 @@ img { max-width: 100%; display: block; }
 .radar {
   position: relative;
   width: min(100%, 360px);
-  aspect-ratio: 1 / 0.8;
+  aspect-ratio: 1 / 0.92;
   flex: none;
   perspective: 900px;
   perspective-origin: 50% 42%;
@@ -541,9 +541,9 @@ img { max-width: 100%; display: block; }
 .radar-shadow {
   position: absolute;
   left: 50%;
-  bottom: 3%;
+  bottom: 9%;
   width: 64%;
-  height: 18%;
+  height: 16%;
   transform: translateX(-50%);
   border-radius: 50%;
   background: radial-gradient(ellipse at center, color-mix(in srgb, var(--lime) 26%, transparent) 0%, transparent 72%);
@@ -553,7 +553,7 @@ img { max-width: 100%; display: block; }
   position: relative;
   width: 100%;
   aspect-ratio: 1;
-  transform: translateY(7%) rotateZ(-8deg) rotateX(58deg);
+  transform: translateY(2%) rotateZ(-8deg) rotateX(58deg);
   transform-style: preserve-3d;
 }
 .radar-face {

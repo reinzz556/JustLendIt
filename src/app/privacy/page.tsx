@@ -93,9 +93,13 @@ export default function PrivacyPage() {
           <li>
             Data transaksi: peminjam, pemilik barang, tanggal pinjam, perkiraan tanggal kembali, tanggal kembali
             sebenarnya, status, dan peristiwa transaksi (konfirmasi serah terima, pengajuan pengembalian, konfirmasi
-            pengembalian, sengketa) beserta waktu dan pelakunya.
+            pengembalian, sengketa) beserta waktu dan pelakunya. Data transaksi juga menyimpan koordinat dan waktu lokasi
+            terakhir yang dibagikan peminjam melalui halaman transaksi.
           </li>
-          <li>Catatan sengketa: pihak yang membuka, alasan, deskripsi, status, dan penyelesaian yang dicatat pengelola.</li>
+          <li>
+            Catatan sengketa: pihak yang membuka, alasan, deskripsi, status, keputusan pengelola (lanjut, paksa kembali,
+            atau batal), alasan keputusan, admin yang memutuskan, dan waktu penyelesaian.
+          </li>
           <li>Catatan poin kepercayaan (jenis poin, jumlah, alasan) dan data transaksi terkait.</li>
         </ul>
         <h3>Notifikasi, laporan, dan moderasi</h3>
@@ -179,6 +183,11 @@ export default function PrivacyPage() {
             Saat kamu membuat barang atau Quest, koordinat dari profil disalin ke data barang atau Quest tersebut agar
             pencarian radius berfungsi. Menghapus lokasi privat di profil tidak menghapus koordinat yang sudah tersalin pada
             barang atau Quest yang masih ada di database; data tersebut tetap tersimpan selama barang atau Quest masih ada.
+          </li>
+          <li>
+            Selama barang dipinjam atau dalam sengketa, peminjam dapat membagikan lokasi terakhir melalui tombol di halaman
+            transaksi. Browser hanya mengambil lokasi setelah tombol ditekan dan izin browser diberikan. Koordinat dan
+            waktu pembagian hanya dapat dilihat pengelola melalui panel moderasi dan tidak ditampilkan ke pengguna lain.
           </li>
           <li>
             Koordinat disimpan di database aplikasi pada server. Akses teknis ke database terbatas pada pengelola yang

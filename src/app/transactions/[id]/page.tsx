@@ -4,6 +4,7 @@ import { ArrowLeft, CheckCircle2, Clock } from "lucide-react";
 import { currentUser } from "@/lib/security";
 import { db } from "@/lib/db";
 import TransactionActions from "@/app/transactions/[id]/transaction-actions";
+import LocationShare from "@/app/transactions/[id]/location-share";
 import AppHeader from "@/components/AppHeader";
 import StatusBadge from "@/components/StatusBadge";
 import StatusTimeline from "@/components/StatusTimeline";
@@ -13,6 +14,9 @@ const EVENT_LABELS: Record<string, string> = {
   REQUEST_RETURN: "Pengajuan pengembalian",
   RETURN_CONFIRM: "Konfirmasi barang kembali",
   OPEN_DISPUTE: "Sengketa dibuka",
+  DISPUTE_CONTINUE: "Sengketa diputuskan: transaksi dilanjutkan",
+  DISPUTE_FORCE_RETURN: "Sengketa diputuskan: barang harus dikembalikan",
+  DISPUTE_CANCEL: "Sengketa diputuskan: transaksi dibatalkan",
 };
 
 export default async function TransactionDetail({ params }: { params: Promise<{ id: string }> }) {
@@ -157,6 +161,21 @@ export default async function TransactionDetail({ params }: { params: Promise<{ 
                       ? "Kamu sudah konfirmasi. Menunggu konfirmasi pihak lain."
                       : "Kamu belum konfirmasi. Status berubah menjadi Dipinjam setelah kedua pihak konfirmasi."}
                 </p>
+              </section>
+            )}
+            {role === "PEMINJAM" && ["BORROWED", "RETURN_REQUESTED", "DISPUTED"].includes(t.status) && (
+              <section className="card detail-card">
+                <h2 className="card-title">Lokasi terakhir peminjam</h2>
+                <p className="small">
+                  Bagikan lokasi terakhir saat barang sedang dipinjam atau dalam sengketa agar pengelola dapat membantu
+                  pengembalian.
+                </p>
+                <LocationShare
+                  transactionId={t.id}
+                  initialLatitude={t.borrowerLastLatitude}
+                  initialLongitude={t.borrowerLastLongitude}
+                  initialAt={t.borrowerLastLocationAt?.toISOString() ?? null}
+                />
               </section>
             )}
             <TransactionActions

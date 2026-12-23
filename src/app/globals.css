@@ -1565,6 +1565,35 @@ img { max-width: 100%; display: block; }
   .chipbtn:hover { transform: none; }
 }
 
+/* Admin: sengketa */
+.dispute-card { display: grid; gap: 14px; }
+.dispute-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 10px 16px;
+  margin: 0;
+}
+.dispute-grid dt {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.dispute-grid dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.dispute-note,
+.dispute-loc {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  overflow-wrap: anywhere;
+}
+.dispute-loc { border-color: color-mix(in srgb, var(--cyan) 40%, var(--line)); }
+
 /* Chat */
 .chat-shell { max-width: 960px; }
 .chat-back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px; }

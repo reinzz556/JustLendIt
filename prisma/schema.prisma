@@ -246,6 +246,9 @@ model Transaction {
   expectedReturnDate DateTime
   actualReturnDate   DateTime?
   status             TransactionStatus  @default(ACCEPTED)
+  borrowerLastLatitude   Float?
+  borrowerLastLongitude  Float?
+  borrowerLastLocationAt DateTime?
   createdAt          DateTime           @default(now())
   completedAt        DateTime?
   events             TransactionEvent[]
@@ -372,6 +375,8 @@ model Dispute {
   reason        String
   description   String
   status        String      @default("OPEN")
+  previousTransactionStatus String?
+  resolutionAction String?
   resolution    String?
   resolvedById  String?
   resolvedAt    DateTime?

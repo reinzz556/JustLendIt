@@ -3,15 +3,45 @@ import { ShieldCheck } from "lucide-react";
 import { currentUser } from "@/lib/security";
 import { db } from "@/lib/db";
 import ReportAction from "@/app/admin/report-action";
+import DisputeAction from "@/app/admin/dispute-action";
 import AppHeader from "@/components/AppHeader";
 import StatusBadge from "@/components/StatusBadge";
 import EmptyState from "@/components/EmptyState";
+
+const RESOLUTION_LABELS: Record<string, string> = {
+  CONTINUE: "Transaksi dilanjutkan",
+  FORCE_RETURN: "Barang dipaksa dikembalikan",
+  CANCEL: "Transaksi dibatalkan",
+};
+
+function mapUrl(lat: number, lon: number) {
+  return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=17/${lat}/${lon}`;
+}
+
+function fmtDateTime(d: Date | null) {
+  return d
+    ? d.toLocaleString("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
+    : "-";
+}
+
+function derivePreviousStatus(d: {
+  previousTransactionStatus: string | null;
+  transaction: { events: { eventType: string }[] };
+}, meetingStatus: string | null) {
+  const stored = d.previousTransactionStatus;
+  if (stored && stored !== "DISPUTED") return stored;
+  if (d.transaction.events.some((e) => e.eventType === "REQUEST_RETURN")) return "RETURN_REQUESTED";
+  const handover = d.transaction.events.filter((e) => e.eventType === "HANDOVER_CONFIRM").length;
+  if (handover >= 2) return "BORROWED";
+  if (meetingStatus === "AGREED") return "MEETING_SCHEDULED";
+  return "ACCEPTED";
+}
 
 export default async function Admin() {
   const u = await currentUser();
   if (!u) redirect("/login");
   if (u.role !== "ADMIN") redirect("/dashboard");
-  const [users, active, items, quests, transactions, reports, disputes, audits] = await Promise.all([
+  const [users, active, items, quests, transactions, reports, openDisputeCount, disputes, resolvedDisputes, audits] = await Promise.all([
     db.user.count(),
     db.user.count({ where: { status: "ACTIVE" } }),
     db.item.count(),
@@ -19,15 +49,88 @@ export default async function Admin() {
     db.transaction.count(),
     db.report.findMany({ where: { status: "OPEN" }, orderBy: { createdAt: "desc" }, take: 30 }),
     db.dispute.count({ where: { status: "OPEN" } }),
+    db.dispute.findMany({
+      where: { status: "OPEN" },
+      orderBy: { createdAt: "desc" },
+      take: 30,
+      include: {
+        transaction: {
+          include: {
+            events: { select: { eventType: true } },
+            quest: { select: { id: true, title: true, itemName: true } },
+            item: { select: { id: true, name: true } },
+          },
+        },
+      },
+    }),
+    db.dispute.findMany({
+      where: { status: { not: "OPEN" } },
+      orderBy: { resolvedAt: "desc" },
+      take: 10,
+      include: {
+        transaction: {
+          include: {
+            quest: { select: { title: true, itemName: true } },
+            item: { select: { name: true } },
+          },
+        },
+      },
+    }),
     db.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 20 }),
   ]);
+
+  const userIds = Array.from(
+    new Set([
+      ...disputes.flatMap((d) => [d.openedById, d.transaction.borrowerId, d.transaction.lenderId]),
+      ...resolvedDisputes.flatMap((d) => [
+        d.openedById,
+        d.transaction.borrowerId,
+        d.transaction.lenderId,
+        ...(d.resolvedById ? [d.resolvedById] : []),
+      ]),
+    ]),
+  );
+  const people = userIds.length
+    ? await db.user.findMany({
+        where: { id: { in: userIds } },
+        select: {
+          id: true,
+          username: true,
+          profile: { select: { fullName: true, locationLatitude: true, locationLongitude: true } },
+        },
+      })
+    : [];
+  const personMap = new Map(people.map((p) => [p.id, p]));
+  const nameOf = (id: string) => {
+    const p = personMap.get(id);
+    return p?.profile?.fullName || p?.username || "Pengguna";
+  };
+
+  const questIds = disputes.map((d) => d.transaction.questId);
+  const claims = questIds.length
+    ? await db.questClaim.findMany({
+        where: { questId: { in: questIds }, status: "ACCEPTED" },
+        orderBy: { claimedAt: "desc" },
+        select: {
+          questId: true,
+          meetingStatus: true,
+          meetingPlace: true,
+          meetingNote: true,
+          meetingLatitude: true,
+          meetingLongitude: true,
+        },
+      })
+    : [];
+  const claimMap = new Map<string, (typeof claims)[number]>();
+  for (const c of claims) if (!claimMap.has(c.questId)) claimMap.set(c.questId, c);
+
   const stats: [string, number][] = [
     ["Pengguna", users],
     ["Aktif", active],
     ["Barang", items],
     ["Quest aktif", quests],
     ["Transaksi", transactions],
-    ["Sengketa", disputes],
+    ["Sengketa", openDisputeCount],
   ];
   return (
     <>
@@ -37,7 +140,7 @@ export default async function Admin() {
           <div>
             <span className="eyebrow">Moderasi</span>
             <h1>Moderasi komunitas</h1>
-            <p className="sub">Ringkasan data, laporan terbuka, dan audit tindakan admin.</p>
+            <p className="sub">Ringkasan data, sengketa, laporan terbuka, dan audit tindakan admin.</p>
           </div>
         </div>
 
@@ -49,6 +152,180 @@ export default async function Admin() {
             </div>
           ))}
         </section>
+
+        <div className="sectionhead">
+          <h2>Sengketa terbuka</h2>
+        </div>
+        {disputes.length ? (
+          <div className="stack-lg">
+            {disputes.map((d) => {
+              const t = d.transaction;
+              const claim = claimMap.get(t.questId);
+              const previousStatus = derivePreviousStatus(d, claim?.meetingStatus ?? null);
+              const handoverCount = t.events.filter((e) => e.eventType === "HANDOVER_CONFIRM").length;
+              const borrowedPhase =
+                ["BORROWED", "RETURN_REQUESTED"].includes(previousStatus) || handoverCount >= 2;
+              const openedRole =
+                d.openedById === t.borrowerId
+                  ? "Peminjam"
+                  : d.openedById === t.lenderId
+                    ? "Pemilik barang"
+                    : "Pengguna";
+              const borrower = personMap.get(t.borrowerId);
+              const hasShared = t.borrowerLastLatitude != null && t.borrowerLastLongitude != null;
+              const profileLat = borrower?.profile?.locationLatitude ?? null;
+              const profileLon = borrower?.profile?.locationLongitude ?? null;
+              return (
+                <article className="card detail-card dispute-card" key={d.id}>
+                  <div className="chat-offer-head">
+                    <div>
+                      <span className="eyebrow">Sengketa terbuka</span>
+                      <h2>{t.quest.title || t.quest.itemName}</h2>
+                      <p className="sub">
+                        Barang: <strong style={{ color: "var(--text)" }}>{t.item.name}</strong> · Transaksi{" "}
+                        <span className="mono">{t.id}</span>
+                      </p>
+                    </div>
+                    <StatusBadge status={d.status} kind="dispute" />
+                  </div>
+
+                  <dl className="dispute-grid">
+                    <div>
+                      <dt>Dibuka oleh</dt>
+                      <dd>
+                        {nameOf(d.openedById)} <span className="small">({openedRole})</span>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Waktu laporan</dt>
+                      <dd>{fmtDateTime(d.createdAt)}</dd>
+                    </div>
+                    <div>
+                      <dt>Status sebelum sengketa</dt>
+                      <dd>
+                        <StatusBadge status={previousStatus} kind="transaction" />
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Target kembali</dt>
+                      <dd>{t.expectedReturnDate.toLocaleDateString("id-ID")}</dd>
+                    </div>
+                    <div>
+                      <dt>Peminjam</dt>
+                      <dd>{nameOf(t.borrowerId)}</dd>
+                    </div>
+                    <div>
+                      <dt>Pemilik barang</dt>
+                      <dd>{nameOf(t.lenderId)}</dd>
+                    </div>
+                  </dl>
+
+                  <div className="dispute-note">
+                    <span className="small">Alasan dan deskripsi</span>
+                    <strong>{d.reason}</strong>
+                    <span>{d.description}</span>
+                  </div>
+
+                  <div className="dispute-loc">
+                    <span className="small">Posisi terakhir peminjam</span>
+                    {hasShared ? (
+                      <>
+                        <strong>
+                          {t.borrowerLastLatitude!.toFixed(5)}, {t.borrowerLastLongitude!.toFixed(5)}
+                        </strong>
+                        <span className="small">Dibagikan {fmtDateTime(t.borrowerLastLocationAt)}</span>
+                        <a
+                          className="link"
+                          href={mapUrl(t.borrowerLastLatitude!, t.borrowerLastLongitude!)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Buka lokasi di peta →
+                        </a>
+                      </>
+                    ) : (
+                      <span>Peminjam belum membagikan lokasi terbaru.</span>
+                    )}
+                    {profileLat != null && profileLon != null && (
+                      <span className="small">
+                        Lokasi perkiraan profil:{" "}
+                        <a
+                          className="link"
+                          href={mapUrl(profileLat, profileLon)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {profileLat.toFixed(4)}, {profileLon.toFixed(4)} (buka peta)
+                        </a>
+                      </span>
+                    )}
+                  </div>
+
+                  {claim?.meetingPlace && (
+                    <div className="dispute-note">
+                      <span className="small">Titik kumpul disepakati</span>
+                      <strong>{claim.meetingPlace}</strong>
+                      {claim.meetingNote && <span>{claim.meetingNote}</span>}
+                      {claim.meetingLatitude != null && claim.meetingLongitude != null && (
+                        <a
+                          className="link"
+                          href={mapUrl(claim.meetingLatitude, claim.meetingLongitude)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Buka titik kumpul di peta →
+                        </a>
+                      )}
+                    </div>
+                  )}
+
+                  <DisputeAction id={d.id} borrowedPhase={borrowedPhase} />
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          <EmptyState
+            icon={ShieldCheck}
+            title="Tidak ada sengketa terbuka"
+            description="Sengketa yang dibuka pengguna dari halaman transaksi akan tampil di sini."
+          />
+        )}
+
+        {resolvedDisputes.length > 0 && (
+          <>
+            <div className="sectionhead">
+              <h2>Sengketa selesai</h2>
+            </div>
+            <div className="table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Selesai</th>
+                    <th scope="col">Transaksi</th>
+                    <th scope="col">Keputusan</th>
+                    <th scope="col">Alasan</th>
+                    <th scope="col">Admin</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {resolvedDisputes.map((d) => (
+                    <tr key={d.id}>
+                      <td className="mono">{fmtDateTime(d.resolvedAt)}</td>
+                      <td>
+                        {d.transaction.quest.title || d.transaction.quest.itemName}
+                        <div className="small">{d.transaction.item.name}</div>
+                      </td>
+                      <td>{RESOLUTION_LABELS[d.resolutionAction || ""] || d.resolutionAction || "Selesai"}</td>
+                      <td className="reason">{d.resolution}</td>
+                      <td>{d.resolvedById ? nameOf(d.resolvedById) : "-"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
 
         <div className="sectionhead">
           <h2>Laporan terbuka</h2>
@@ -94,7 +371,11 @@ export default async function Admin() {
             <p className="table-hint">Geser tabel ke samping untuk melihat semua kolom di layar kecil.</p>
           </>
         ) : (
-          <EmptyState icon={ShieldCheck} title="Tidak ada laporan terbuka" description="Laporan baru dari komunitas akan tampil di tabel ini." />
+          <EmptyState
+            icon={ShieldCheck}
+            title="Tidak ada laporan umum terbuka"
+            description="Laporan umum baru dari komunitas akan tampil di tabel ini. Sengketa transaksi tampil di bagian Sengketa terbuka."
+          />
         )}
 
         <div className="sectionhead">

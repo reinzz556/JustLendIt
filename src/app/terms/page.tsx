@@ -146,7 +146,9 @@ export default function TermsPage() {
           Kedua pihak wajib mematuhi tanggal mulai dan tanggal target pengembalian yang tercatat pada Quest dan transaksi.
           Perubahan kesepakatan di luar aplikasi tidak mengubah catatan transaksi. Peminjam mengajukan pengembalian melalui
           aplikasi, lalu pemilik barang mengonfirmasi bahwa barang telah kembali. Transaksi selesai setelah konfirmasi
-          pemilik barang.
+          pemilik barang. Selama barang dipinjam atau dalam sengketa, peminjam dapat membagikan lokasi terakhirnya melalui
+          tombol di halaman transaksi. Koordinat dan waktu pembagian hanya dapat dilihat pengelola untuk membantu
+          pengembalian dan peninjauan sengketa.
         </p>
         <h3>Tanggung jawab kedua pihak selama transaksi</h3>
         <ul>
@@ -161,8 +163,10 @@ export default function TermsPage() {
           Aplikasi tidak mengenakan denda otomatis dan tidak menyediakan kompensasi, asuransi, atau dana ganti rugi.
           Kehilangan atau kerusakan barang harus diselesaikan oleh peminjam dan pemilik barang sesuai kesepakatan mereka dan
           hukum yang berlaku. Jika terjadi perselisihan, salah satu pihak dapat membuka sengketa sebelum transaksi selesai
-          dan/atau mengirim laporan. Pengelola dapat meninjau sengketa dan laporan melalui panel moderasi serta mengambil
-          tindakan moderasi, tetapi tidak menjadi pihak dalam perjanjian peminjaman.
+          dan/atau mengirim laporan. Pengelola dapat meninjau sengketa dan laporan melalui panel moderasi, lalu memutuskan
+          apakah transaksi boleh dilanjutkan atau peminjam dipaksa mengembalikan barang. Bila barang belum diserahkan,
+          pengelola dapat membatalkan transaksi. Setiap keputusan wajib disertai alasan dan dicatat di log audit. Pengelola
+          tidak menjadi pihak dalam perjanjian peminjaman.
         </p>
       </section>
 
@@ -242,8 +246,9 @@ export default function TermsPage() {
           </li>
           <li>
             <strong>Penyelesaian sengketa:</strong> sengketa dibuka oleh salah satu pihak sebelum transaksi selesai. Status
-            transaksi dan Quest berubah menjadi sengketa dan dapat ditinjau pengelola melalui panel moderasi. Pengelola
-            dapat mencatat penyelesaian melalui mekanisme yang tersedia.
+            transaksi dan Quest berubah menjadi sengketa dan ditinjau pengelola melalui panel moderasi. Pengelola dapat
+            mengizinkan transaksi lanjut, memaksa peminjam mengembalikan barang, atau membatalkan transaksi bila barang
+            belum diserahkan. Alasan keputusan, keputusan yang diambil, admin, dan waktu penyelesaian dicatat.
           </li>
           <li>
             <strong>Keberatan atas tindakan moderasi:</strong> pengguna dapat menyampaikan keberatan atau penjelasan melalui

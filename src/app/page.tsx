@@ -70,7 +70,7 @@ export default function Home() {
         <section className="hero">
           <div className="hero-copy">
             <span className="eyebrow">Borrow Nearby. Share Freely.</span>
-            <h1>Butuh sesuatu sebentar? Pinjam dari tetangga.</h1>
+            <h1>Butuh sesuatu sebentar? Pinjam aja dari orang sekitarmu.</h1>
             <p className="sub">
               Temukan barang yang kamu perlukan, tawarkan barang yang jarang dipakai, dan tumbuhkan kebiasaan berbagi di
               lingkunganmu.

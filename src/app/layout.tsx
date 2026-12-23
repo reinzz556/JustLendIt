@@ -8,7 +8,7 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", 
 
 export const metadata: Metadata = {
   title: "Just Lend It | Borrow Nearby. Share Freely.",
-  description: "Butuh sesuatu sebentar? Pinjam dari tetangga. Tawarkan barang yang jarang dipakai dan berbagi dengan aman di lingkunganmu.",
+  description: "Butuh sesuatu sebentar? Pinjam aja dari orang sekitarmu. Tawarkan barang yang jarang dipakai dan berbagi dengan aman di lingkunganmu.",
 };
 
 export const viewport: Viewport = {

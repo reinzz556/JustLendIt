@@ -1268,6 +1268,64 @@ img { max-width: 100%; display: block; }
 .state-card .radar { width: 112px; }
 .state-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
 
+/* Reveal: konten masuk perlahan agar halaman tidak kaku */
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes reveal-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.shell > *,
+.landing main > *,
+.auth-page > *,
+.state-page > * {
+  animation: reveal-up 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.shell > *:nth-child(2),
+.landing main > *:nth-child(2),
+.auth-page > *:nth-child(2) { animation-delay: 70ms; }
+.shell > *:nth-child(3),
+.landing main > *:nth-child(3),
+.auth-page > *:nth-child(3) { animation-delay: 140ms; }
+.shell > *:nth-child(4),
+.landing main > *:nth-child(4),
+.auth-page > *:nth-child(4) { animation-delay: 210ms; }
+.shell > *:nth-child(n + 5),
+.auth-page > *:nth-child(n + 5) { animation-delay: 280ms; }
+.quest-grid > *,
+.item-grid > *,
+.tx-list > *,
+.notif-list > *,
+.steps > *,
+.bento > *,
+.form-section {
+  animation: reveal-in 320ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.quest-grid > *:nth-child(2),
+.item-grid > *:nth-child(2),
+.tx-list > *:nth-child(2),
+.notif-list > *:nth-child(2),
+.steps > *:nth-child(2),
+.bento > *:nth-child(2) { animation-delay: 50ms; }
+.quest-grid > *:nth-child(3),
+.item-grid > *:nth-child(3),
+.tx-list > *:nth-child(3),
+.notif-list > *:nth-child(3),
+.steps > *:nth-child(3),
+.bento > *:nth-child(3) { animation-delay: 100ms; }
+.quest-grid > *:nth-child(4),
+.item-grid > *:nth-child(4),
+.tx-list > *:nth-child(4),
+.notif-list > *:nth-child(4),
+.steps > *:nth-child(4),
+.bento > *:nth-child(4) { animation-delay: 150ms; }
+.quest-grid > *:nth-child(n + 5),
+.item-grid > *:nth-child(n + 5),
+.tx-list > *:nth-child(n + 5),
+.notif-list > *:nth-child(n + 5),
+.bento > *:nth-child(n + 5) { animation-delay: 200ms; }
 /* Responsive */
 @media (min-width: 640px) {
   .shell { padding: 28px 24px calc(96px + env(safe-area-inset-bottom)); }
@@ -1325,7 +1383,18 @@ img { max-width: 100%; display: block; }
   .ticker-track,
   .btn-spinner,
   .skeleton,
-  .meter-fill { animation: none !important; }
+  .meter-fill,
+  .shell > *,
+  .landing main > *,
+  .auth-page > *,
+  .state-page > *,
+  .quest-grid > *,
+  .item-grid > *,
+  .tx-list > *,
+  .notif-list > *,
+  .steps > *,
+  .bento > *,
+  .form-section { animation: none !important; }
   .btn:hover,
   .questcard:hover,
   .itemcard:hover,

@@ -67,8 +67,8 @@ export default async function LegalLayout({
 
         <p className="legal-note" role="note">
           <strong>Catatan draf:</strong> dokumen ini adalah draf operasional Just Lend It dan bukan pengganti pemeriksaan
-          ahli hukum. Identitas penyelenggara dan kanal kontak resmi belum ditetapkan dan perlu dikonfirmasi pengelola
-          sebelum dokumen ini dinyatakan final.
+          ahli hukum. Identitas badan hukum penyelenggara belum dicantumkan dan perlu dikonfirmasi pengelola sebelum
+          dokumen ini dinyatakan final.
         </p>
 
         <div className="legal-layout">
@@ -93,18 +93,6 @@ export default async function LegalLayout({
         </div>
       </main>
 
-      <footer className="site-footer legal-footer">
-        <span>Just Lend It · Borrow Nearby. Share Freely.</span>
-        <span>
-          <Link className="link" href="/terms">
-            Syarat dan Ketentuan
-          </Link>{" "}
-          ·{" "}
-          <Link className="link" href="/privacy">
-            Kebijakan Privasi
-          </Link>
-        </span>
-      </footer>
     </div>
   );
 }

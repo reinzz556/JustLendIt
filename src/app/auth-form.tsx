@@ -273,17 +273,7 @@ export default function AuthForm({ mode }: { mode: "register" | "login" | "verif
         </aside>
       </div>
 
-      <div className="auth-foot">
-        <span>Just Lend It · justlendit.ryuu-dev.my.id</span>
-        <br />
-        <Link className="link" href="/terms">
-          Syarat dan Ketentuan
-        </Link>{" "}
-        ·{" "}
-        <Link className="link" href="/privacy">
-          Kebijakan Privasi
-        </Link>
-      </div>
+      <div className="auth-foot">Just Lend It · justlendit.ryuu-dev.my.id</div>
     </main>
   );
 }

@@ -208,26 +208,6 @@ export default async function Home() {
         </section>
       </main>
 
-      <footer className="site-footer">
-        <span>Just Lend It · Borrow Nearby. Share Freely.</span>
-        <span>
-          <a className="link" href="#cara">
-            Cara kerja
-          </a>{" "}
-          ·{" "}
-          <a className="link" href="#aman">
-            Berbagi dengan aman
-          </a>{" "}
-          ·{" "}
-          <Link className="link" href="/terms">
-            Syarat dan Ketentuan
-          </Link>{" "}
-          ·{" "}
-          <Link className="link" href="/privacy">
-            Kebijakan Privasi
-          </Link>
-        </span>
-      </footer>
     </div>
   );
 }

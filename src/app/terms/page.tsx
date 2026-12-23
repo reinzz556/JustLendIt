@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LegalLayout from "@/components/LegalLayout";
+import { OWNER_EMAIL } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Syarat dan Ketentuan | Just Lend It",
@@ -100,9 +101,9 @@ export default function TermsPage() {
         <p>
           Pengelola dapat menangguhkan akun yang melanggar ketentuan ini, terlibat dalam penyalahgunaan, atau menimbulkan
           risiko bagi pengguna lain. Penangguhan dan alasannya dicatat dalam log audit moderasi. Saat ini belum tersedia
-          fitur penghapusan akun mandiri di aplikasi; permintaan penghapusan dapat diajukan melalui kanal kontak resmi
-          pengelola (lihat catatan kontak pada halaman ini) dan akan ditangani sesuai Kebijakan Privasi serta hukum yang
-          berlaku.
+          fitur penghapusan akun mandiri di aplikasi; permintaan penghapusan dapat diajukan melalui email resmi pengelola
+          di <a href={`mailto:${OWNER_EMAIL}`}>{OWNER_EMAIL}</a> dan akan ditangani sesuai Kebijakan Privasi serta hukum
+          yang berlaku.
         </p>
       </section>
 
@@ -241,8 +242,8 @@ export default function TermsPage() {
           </li>
           <li>
             <strong>Keberatan atas tindakan moderasi:</strong> pengguna dapat menyampaikan keberatan atau penjelasan melalui
-            kanal kontak resmi pengelola. Saat ini belum tersedia formulir banding khusus di aplikasi; kontak resmi masih
-            memerlukan konfirmasi pengelola dan akan dicantumkan pada halaman ini.
+            email resmi pengelola di <a href={`mailto:${OWNER_EMAIL}`}>{OWNER_EMAIL}</a>. Saat ini belum tersedia formulir
+            banding khusus di aplikasi.
           </li>
         </ul>
         <p>

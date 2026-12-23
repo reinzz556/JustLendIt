@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LegalLayout from "@/components/LegalLayout";
+import { OWNER_EMAIL } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Kebijakan Privasi | Just Lend It",
@@ -253,10 +254,9 @@ export default function PrivacyPage() {
           <li>Mengajukan pertanyaan atau keluhan terkait pemrosesan data pribadi.</li>
         </ul>
         <p>
-          <strong>Mekanisme kontak:</strong> permintaan privasi dapat disampaikan melalui kanal kontak resmi pengelola.
-          Kanal kontak tersebut belum ditetapkan pada draf ini dan perlu dikonfirmasi pengelola sebelum dipublikasikan.
-          Pengelola dapat meminta verifikasi identitas yang wajar untuk melindungi akun sebelum memproses permintaan, dan
-          akan menanggapi sesuai ketentuan hukum yang berlaku.
+          <strong>Mekanisme kontak:</strong> permintaan privasi dapat disampaikan melalui email resmi pengelola di{" "}
+          <a href={`mailto:${OWNER_EMAIL}`}>{OWNER_EMAIL}</a>. Pengelola dapat meminta verifikasi identitas yang wajar
+          untuk melindungi akun sebelum memproses permintaan, dan akan menanggapi sesuai ketentuan hukum yang berlaku.
         </p>
       </section>
 

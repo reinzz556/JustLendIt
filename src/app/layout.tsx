@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import ScrollReveal from "@/components/ScrollReveal";
+import SiteFooter from "@/components/SiteFooter";
 
 const display = Space_Grotesk({ subsets: ["latin"], variable: "--font-space", display: "swap" });
 const body = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="id" className={`${display.variable} ${body.variable} ${mono.variable}`}>
       <body>
         {children}
+        <SiteFooter />
         <ScrollReveal />
       </body>
     </html>

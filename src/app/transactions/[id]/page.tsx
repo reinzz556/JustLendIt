@@ -24,6 +24,18 @@ export default async function TransactionDetail({ params }: { params: Promise<{ 
     include: { quest: true, item: true, events: { orderBy: { createdAt: "asc" } } },
   });
   if (!t) notFound();
+  const claim = await db.questClaim.findFirst({
+    where: { questId: t.questId, status: "ACCEPTED" },
+    orderBy: { claimedAt: "desc" },
+    select: {
+      id: true,
+      meetingStatus: true,
+      meetingPlace: true,
+      meetingNote: true,
+      meetingLatitude: true,
+      meetingLongitude: true,
+    },
+  });
   const role = t.borrowerId === u.id ? "PEMINJAM" : "PEMINJAMKAN";
   const handoverCount = t.events.filter((e) => e.eventType === "HANDOVER_CONFIRM").length;
   const myConfirmed = t.events.some((e) => e.eventType === "HANDOVER_CONFIRM" && e.actorId === u.id);
@@ -90,6 +102,35 @@ export default async function TransactionDetail({ params }: { params: Promise<{ 
           </div>
 
           <aside className="detail-side">
+            {claim && (
+              <section className="card detail-card">
+                <h2 className="card-title">Chat &amp; titik kumpul</h2>
+                {claim.meetingPlace ? (
+                  <div className="meeting-box">
+                    <strong>{claim.meetingPlace}</strong>
+                    {claim.meetingNote && <span className="small">{claim.meetingNote}</span>}
+                    <span className="small">
+                      {claim.meetingStatus === "AGREED" ? "Titik kumpul disepakati." : "Menunggu persetujuan titik kumpul."}
+                    </span>
+                    {claim.meetingLatitude != null && claim.meetingLongitude != null && (
+                      <a
+                        className="link"
+                        href={`https://www.openstreetmap.org/?mlat=${claim.meetingLatitude}&mlon=${claim.meetingLongitude}#map=17/${claim.meetingLatitude}/${claim.meetingLongitude}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Buka lokasi di peta →
+                      </a>
+                    )}
+                  </div>
+                ) : (
+                  <p className="sub">Belum ada titik kumpul. Sepakati tempat serah terima lewat chat.</p>
+                )}
+                <Link className="btn secondary block" href={`/chat/${claim.id}`}>
+                  Buka chat
+                </Link>
+              </section>
+            )}
             {showHandover && (
               <section className="card detail-card">
                 <h2 className="card-title">Konfirmasi serah terima</h2>

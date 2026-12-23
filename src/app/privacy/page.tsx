@@ -80,7 +80,16 @@ export default function PrivacyPage() {
             Data Quest: judul, nama barang, kategori, deskripsi, alasan meminjam, tanggal mulai, tanggal target
             pengembalian, radius pencarian, koordinat dari profil, status, masa berlaku, dan waktu pembuatan.
           </li>
-          <li>Data tawaran: barang yang ditawarkan, pemilik barang, status tawaran, dan waktu tawaran.</li>
+          <li>
+            Data tawaran: barang yang ditawarkan, pemilik barang, status tawaran, alasan penolakan, usulan titik kumpul
+            (tempat, catatan, koordinat bila dilampirkan, pihak pengusul), status persetujuan titik kumpul, dan waktu
+            tawaran.
+          </li>
+          <li>
+            Data chat: pengirim, jenis pesan, isi pesan teks, berkas lampiran (pesan suara, gambar, video, dokumen)
+            beserta nama, tipe, ukuran, durasi, dan waktu kirim. Data chat hanya dapat diakses peminta dan pemilik barang
+            yang terlibat.
+          </li>
           <li>
             Data transaksi: peminjam, pemilik barang, tanggal pinjam, perkiraan tanggal kembali, tanggal kembali
             sebenarnya, status, dan peristiwa transaksi (konfirmasi serah terima, pengajuan pengembalian, konfirmasi
@@ -91,7 +100,7 @@ export default function PrivacyPage() {
         </ul>
         <h3>Notifikasi, laporan, dan moderasi</h3>
         <ul>
-          <li>Notifikasi dalam aplikasi: judul, pesan, jenis, waktu dibuat, dan waktu dibaca.</li>
+          <li>Notifikasi dalam aplikasi: judul, pesan, jenis, tautan, waktu dibuat, dan waktu dibaca.</li>
           <li>
             Laporan: pelapor, jenis dan ID target, alasan, deskripsi, status, dan waktu laporan. Laporan hanya dapat
             diakses pengguna yang bersangkutan dan pengelola.
@@ -111,8 +120,8 @@ export default function PrivacyPage() {
           karena layanan tidak memproses pembayaran.
         </p>
         <p>
-          Platform belum memiliki fitur unggah foto profil, verifikasi identitas atau alamat, pesan langsung, ulasan
-          publik, atau analitik pihak ketiga. Data untuk fitur yang belum tersedia tersebut tidak dikumpulkan.
+          Platform belum memiliki fitur unggah foto profil, verifikasi identitas atau alamat, panggilan suara atau video,
+          ulasan publik, atau analitik pihak ketiga. Data untuk fitur yang belum tersedia tersebut tidak dikumpulkan.
         </p>
       </section>
 

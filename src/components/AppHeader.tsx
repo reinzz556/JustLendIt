@@ -1,15 +1,16 @@
 import Link from "next/link";
-import { Bell, ClipboardList, Compass, House, Package, Shield, UserRound } from "lucide-react";
+import { Bell, ClipboardList, Compass, House, MessageCircle, Package, Shield, UserRound } from "lucide-react";
 import LogoutButton from "@/app/logout-button";
 import BottomNav from "@/components/BottomNav";
 
-type ActiveKey = "dashboard" | "quests" | "items" | "transactions" | "notifications" | "profile" | "admin";
+type ActiveKey = "dashboard" | "quests" | "items" | "transactions" | "chat" | "notifications" | "profile" | "admin";
 
 const NAV: { key: ActiveKey; href: string; label: string; icon: typeof House }[] = [
   { key: "dashboard", href: "/dashboard", label: "Beranda", icon: House },
   { key: "quests", href: "/quests", label: "Quest", icon: Compass },
   { key: "items", href: "/items", label: "Barang", icon: Package },
   { key: "transactions", href: "/transactions", label: "Transaksi", icon: ClipboardList },
+  { key: "chat", href: "/chat", label: "Chat", icon: MessageCircle },
   { key: "profile", href: "/profile", label: "Profil", icon: UserRound },
 ];
 
@@ -69,6 +70,15 @@ export default function AppHeader({ active, role }: { active?: ActiveKey; role?:
               title="Transaksi"
             >
               <ClipboardList size={19} aria-hidden="true" />
+            </Link>
+            <Link
+              href="/chat"
+              className={`iconbtn${active === "chat" ? " active" : ""}`}
+              aria-label="Chat"
+              aria-current={active === "chat" ? "page" : undefined}
+              title="Chat"
+            >
+              <MessageCircle size={19} aria-hidden="true" />
             </Link>
             {role === "ADMIN" && (
               <Link

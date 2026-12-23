@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, Compass, Plus } from "lucide-react";
+import { ArrowRight, Compass, MessageCircle, Plus } from "lucide-react";
 import { currentUser } from "@/lib/security";
 import { db } from "@/lib/db";
 import AppHeader from "@/components/AppHeader";
@@ -16,7 +16,7 @@ import LocationCard from "@/app/dashboard/location-card";
 export default async function Dashboard() {
   const user = await currentUser();
   if (!user) redirect("/login");
-  const [items, quests, loans, lends, open, myQuests, myOffers, upcoming, active, lenderUpcoming, lenderActive] =
+  const [items, quests, loans, lends, open, myQuests, myOffers, chats, upcoming, active, lenderUpcoming, lenderActive] =
     await Promise.all([
     db.item.count({ where: { ownerId: user.id, status: { not: "ARCHIVED" } } }),
     db.quest.count({
@@ -51,7 +51,9 @@ export default async function Dashboard() {
           ],
         },
       },
-      include: { claim: { include: { item: { select: { name: true } } } } },
+      include: {
+        claims: { orderBy: { claimedAt: "desc" }, take: 1, include: { item: { select: { name: true } } } },
+      },
       orderBy: { createdAt: "desc" },
       take: 10,
     }),
@@ -60,6 +62,27 @@ export default async function Dashboard() {
       include: {
         quest: { select: { id: true, title: true, itemName: true, status: true } },
         item: { select: { name: true } },
+      },
+      orderBy: { claimedAt: "desc" },
+      take: 5,
+    }),
+    db.questClaim.findMany({
+      where: {
+        OR: [{ lenderId: user.id }, { quest: { requesterId: user.id } }],
+        status: { in: ["PENDING", "ACCEPTED"] },
+      },
+      include: {
+        quest: {
+          select: {
+            id: true,
+            title: true,
+            itemName: true,
+            requesterId: true,
+            requester: { select: { username: true, profile: { select: { fullName: true } } } },
+          },
+        },
+        item: { select: { name: true } },
+        messages: { orderBy: { createdAt: "desc" }, take: 1 },
       },
       orderBy: { claimedAt: "desc" },
       take: 5,
@@ -90,6 +113,16 @@ export default async function Dashboard() {
     }),
   ]);
   const profile = user.profile;
+  const chatLenderIds = Array.from(
+    new Set(chats.filter((c) => c.quest.requesterId === user.id).map((c) => c.lenderId)),
+  );
+  const chatLenders = chatLenderIds.length
+    ? await db.user.findMany({
+        where: { id: { in: chatLenderIds } },
+        select: { id: true, username: true, profile: { select: { fullName: true } } },
+      })
+    : [];
+  const chatLenderMap = new Map(chatLenders.map((l) => [l.id, l]));
   const txRow = (t: (typeof upcoming)[number], roleLabel: string) => ({
     id: t.id,
     title: t.quest.title || t.quest.itemName,
@@ -190,20 +223,23 @@ export default async function Dashboard() {
         </div>
         {myQuests.length ? (
           <div className="tx-list" style={{ marginBottom: 22 }}>
-            {myQuests.map((q) => (
-              <QuestRow
-                key={q.id}
-                quest={{
-                  id: q.id,
-                  title: q.title,
-                  itemName: q.itemName,
-                  category: q.category,
-                  status: q.status,
-                  returnDate: q.returnDate,
-                  claim: q.claim ? { status: q.claim.status, item: { name: q.claim.item.name } } : null,
-                }}
-              />
-            ))}
+            {myQuests.map((q) => {
+              const c = q.claims[0];
+              return (
+                <QuestRow
+                  key={q.id}
+                  quest={{
+                    id: q.id,
+                    title: q.title,
+                    itemName: q.itemName,
+                    category: q.category,
+                    status: q.status,
+                    returnDate: q.returnDate,
+                    claim: c ? { status: c.status, item: { name: c.item.name } } : null,
+                  }}
+                />
+              );
+            })}
           </div>
         ) : (
           <p className="sub" style={{ marginBottom: 22 }}>
@@ -221,12 +257,12 @@ export default async function Dashboard() {
             </div>
             <div className="tx-list" style={{ marginBottom: 22 }}>
               {myOffers.map((o) => (
-                <Link key={o.id} className="tx-row" href={`/quests/${o.quest.id}`}>
+                <Link key={o.id} className="tx-row" href={`/chat/${o.id}`}>
                   <div className="tx-main">
                     <h3>{o.item.name}</h3>
                     <div className="tx-meta">
                       <span>Untuk Quest: {o.quest.title || o.quest.itemName}</span>
-                      <span>Menunggu jawaban peminta</span>
+                      <span>Buka chat untuk diskusi dan titik kumpul</span>
                     </div>
                   </div>
                   <div className="tx-side">
@@ -237,6 +273,58 @@ export default async function Dashboard() {
               ))}
             </div>
           </>
+        )}
+
+        <div className="sectionhead">
+          <h2>Chat</h2>
+          <Link className="link" href="/chat">
+            Semua chat →
+          </Link>
+        </div>
+        {chats.length ? (
+          <div className="tx-list" style={{ marginBottom: 22 }}>
+            {chats.map((c) => {
+              const iAmRequester = c.quest.requesterId === user.id;
+              const other = iAmRequester ? chatLenderMap.get(c.lenderId) : c.quest.requester;
+              const otherName = other?.profile?.fullName || other?.username || "Pengguna";
+              const last = c.messages[0];
+              const lastText = !last
+                ? "Belum ada pesan."
+                : last.kind === "TEXT" || last.kind === "SYSTEM"
+                  ? last.body || ""
+                  : last.kind === "DOCUMENT"
+                    ? `Dokumen: ${last.fileName || ""}`
+                    : last.kind === "AUDIO"
+                      ? "Pesan suara"
+                      : last.kind === "IMAGE"
+                        ? "Gambar"
+                        : "Video";
+              return (
+                <Link key={c.id} className="tx-row" href={`/chat/${c.id}`}>
+                  <div className="tx-main">
+                    <h3>{otherName}</h3>
+                    <div className="tx-meta">
+                      <span>Tawaran {c.item.name}</span>
+                      <span>Quest: {c.quest.title || c.quest.itemName}</span>
+                      <span>{lastText}</span>
+                    </div>
+                  </div>
+                  <div className="tx-side">
+                    <span className="chipbtn" style={{ pointerEvents: "none" }}>
+                      <MessageCircle size={15} aria-hidden="true" />
+                      Buka chat
+                    </span>
+                    <StatusBadge status={c.status} kind="claim" />
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="sub" style={{ marginBottom: 22 }}>
+            Belum ada chat aktif. Chat muncul saat ada tawaran barang untuk Quest-mu atau tawaran barangmu.
+          </p>
         )}
 
         <div className="sectionhead">

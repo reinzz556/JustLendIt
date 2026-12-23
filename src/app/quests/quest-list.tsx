@@ -112,12 +112,12 @@ export default function QuestList({
           </div>
           <div className="tx-list">
             {offers.map((o) => (
-              <Link key={o.id} className="tx-row" href={`/quests/${o.quest.id}`}>
+              <Link key={o.id} className="tx-row" href={`/chat/${o.id}`}>
                 <div className="tx-main">
                   <h3>{o.item.name}</h3>
                   <div className="tx-meta">
                     <span>Untuk Quest: {o.quest.title || o.quest.itemName}</span>
-                    <span>Menunggu jawaban peminta</span>
+                    <span>Buka chat untuk diskusi dan titik kumpul</span>
                   </div>
                 </div>
                 <div className="tx-side">

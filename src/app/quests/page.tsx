@@ -23,7 +23,9 @@ export default async function Quests() {
   const [myQuests, offers] = await Promise.all([
     db.quest.findMany({
       where: { requesterId: user.id, status: { in: ACTIVE_QUEST_STATUSES } },
-      include: { claim: { include: { item: { select: { name: true } } } } },
+      include: {
+        claims: { orderBy: { claimedAt: "desc" }, take: 1, include: { item: { select: { name: true } } } },
+      },
       orderBy: { createdAt: "desc" },
       take: 10,
     }),
@@ -42,15 +44,18 @@ export default async function Quests() {
       <AppHeader active="quests" role={user.role} />
       <main className="shell">
         <QuestList
-          myQuests={myQuests.map((q) => ({
-            id: q.id,
-            title: q.title,
-            itemName: q.itemName,
-            category: q.category,
-            status: q.status,
-            returnDate: q.returnDate.toISOString(),
-            claim: q.claim ? { status: q.claim.status, item: { name: q.claim.item.name } } : null,
-          }))}
+          myQuests={myQuests.map((q) => {
+            const c = q.claims[0];
+            return {
+              id: q.id,
+              title: q.title,
+              itemName: q.itemName,
+              category: q.category,
+              status: q.status,
+              returnDate: q.returnDate.toISOString(),
+              claim: c ? { status: c.status, item: { name: c.item.name } } : null,
+            };
+          })}
           offers={offers.map((o) => ({
             id: o.id,
             item: { name: o.item.name },

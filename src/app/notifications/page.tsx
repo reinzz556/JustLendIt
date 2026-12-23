@@ -12,6 +12,8 @@ const NOTIF_LINKS: Record<string, { href: string; label: string }> = {
   QUEST_ACCEPTED: { href: "/transactions", label: "Lihat transaksi" },
   QUEST_REJECTED: { href: "/quests", label: "Lihat Quest" },
   RETURN_REQUESTED: { href: "/transactions", label: "Lihat transaksi" },
+  MEETING_PROPOSED: { href: "/chat", label: "Buka chat" },
+  MEETING_AGREED: { href: "/chat", label: "Buka chat" },
 };
 
 export default async function Notifications() {
@@ -33,6 +35,9 @@ export default async function Notifications() {
           <div className="notif-list">
             {rows.map((n) => {
               const unread = !n.readAt;
+              const target = n.link
+                ? { href: n.link, label: n.link.startsWith("/chat/") ? "Buka chat" : "Buka halaman" }
+                : NOTIF_LINKS[n.type];
               return (
                 <article className={`notif${unread ? " unread" : ""}`} key={n.id}>
                   <span className="notif-icon" aria-hidden="true">
@@ -56,9 +61,9 @@ export default async function Notifications() {
                     <p className="sub">{n.message}</p>
                     <div className="notif-meta">
                       <span className="notif-time">{n.createdAt.toLocaleString("id-ID")}</span>
-                      {NOTIF_LINKS[n.type] && (
-                        <Link className="link" href={NOTIF_LINKS[n.type].href}>
-                          {NOTIF_LINKS[n.type].label} →
+                      {target && (
+                        <Link className="link" href={target.href}>
+                          {target.label} →
                         </Link>
                       )}
                     </div>

@@ -186,24 +186,52 @@ model Quest {
   expiresAt   DateTime
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
-  claim       QuestClaim?
+  claims      QuestClaim[]
   transaction Transaction?
 
   @@index([status, category, createdAt])
 }
 
 model QuestClaim {
-  id         String    @id @default(cuid())
-  questId    String    @unique
-  quest      Quest     @relation(fields: [questId], references: [id])
-  itemId     String
-  item       Item      @relation(fields: [itemId], references: [id])
-  lenderId   String
-  status     String    @default("PENDING")
-  claimedAt  DateTime  @default(now())
-  approvedAt DateTime?
+  id                  String        @id @default(cuid())
+  questId             String
+  quest               Quest         @relation(fields: [questId], references: [id])
+  itemId              String
+  item                Item          @relation(fields: [itemId], references: [id])
+  lenderId            String
+  status              String        @default("PENDING")
+  claimedAt           DateTime      @default(now())
+  approvedAt          DateTime?
+  rejectionReason     String?
+  meetingPlace        String?
+  meetingNote         String?
+  meetingLatitude     Float?
+  meetingLongitude    Float?
+  meetingProposedById String?
+  meetingStatus       String        @default("NONE")
+  meetingProposedAt   DateTime?
+  meetingAgreedAt     DateTime?
+  messages            ChatMessage[]
 
+  @@index([questId, claimedAt])
   @@index([lenderId, status])
+}
+
+model ChatMessage {
+  id         String     @id @default(cuid())
+  claimId    String
+  claim      QuestClaim @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  senderId   String
+  kind       String     @default("TEXT")
+  body       String?
+  filePath   String?
+  fileName   String?
+  mimeType   String?
+  fileSize   Int?
+  durationMs Int?
+  createdAt  DateTime   @default(now())
+
+  @@index([claimId, createdAt])
 }
 
 model Transaction {
@@ -276,6 +304,7 @@ model Notification {
   title      String
   message    String
   type       String
+  link       String?
   readAt     DateTime?
   createdAt  DateTime               @default(now())
   deliveries NotificationDelivery[]

@@ -21,7 +21,15 @@ type D = {
     status: string;
     distanceKm: number | null;
     requester: { username: string; displayName: string; trustScore: number; trustSample: number };
-    claim?: { lenderId: string; item: { id: string; name: string }; status: string };
+    claim?: {
+      id: string;
+      lenderId: string;
+      item: { id: string; name: string };
+      status: string;
+      rejectionReason?: string | null;
+      meetingStatus?: string;
+      meetingPlace?: string | null;
+    };
     transactionId?: string;
     isRequester: boolean;
     isLender: boolean;
@@ -95,9 +103,9 @@ export default function QuestDetail({ id }: { id: string }) {
 
   const q = d.quest;
   const canClaim = !q.isRequester && !q.claim && q.status === "OPEN";
-  const canDecide = q.isRequester && q.claim?.status === "PENDING";
+  const canChat = Boolean(q.claim && (q.isRequester || q.isLender));
   const canCancel = q.isRequester && ["OPEN", "CLAIMED"].includes(q.status);
-  const hasActions = canClaim || canDecide || canCancel || Boolean(q.transactionId);
+  const hasActions = canClaim || canChat || canCancel || Boolean(q.transactionId);
 
   return (
     <div className="detail-grid">
@@ -143,6 +151,9 @@ export default function QuestDetail({ id }: { id: string }) {
               <span className="label">Tawaran barang</span>
               <span style={{ fontWeight: 600 }}>{q.claim.item.name}</span>
               <StatusBadge status={q.claim.status} kind="claim" />
+              {q.claim.status === "REJECTED" && q.claim.rejectionReason && (
+                <span className="small">Alasan penolakan: {q.claim.rejectionReason}</span>
+              )}
             </div>
           )}
         </section>
@@ -191,23 +202,16 @@ export default function QuestDetail({ id }: { id: string }) {
                 )}
               </>
             )}
-            {canDecide && (
+            {canChat && q.claim && (
               <>
-                <p className="small">Tinjau tawaran barang, lalu terima atau tolak.</p>
-                <button
-                  className="btn block"
-                  disabled={busy}
-                  onClick={() => act(`/api/quests/${id}/decision`, { decision: "ACCEPT" })}
-                >
-                  Terima tawaran
-                </button>
-                <button
-                  className="btn secondary block"
-                  disabled={busy}
-                  onClick={() => act(`/api/quests/${id}/decision`, { decision: "REJECT" })}
-                >
-                  Tolak
-                </button>
+                <p className="small">
+                  {q.isRequester && q.claim.status === "PENDING"
+                    ? "Diskusikan barang dan tentukan titik kumpul di chat. Setujui atau tolak tawaran dari halaman chat."
+                    : "Lanjutkan diskusi barang dan titik kumpul di halaman chat."}
+                </p>
+                <Link className="btn block" href={`/chat/${q.claim.id}`}>
+                  {q.isRequester && q.claim.status === "PENDING" ? "Buka chat & tinjau tawaran" : "Buka chat"}
+                </Link>
               </>
             )}
             {q.transactionId && (

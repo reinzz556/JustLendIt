@@ -50,14 +50,15 @@ export default function TermsPage() {
           <li>Profil komunitas, pengaturan wilayah tampilan, radius pencarian, dan lokasi perkiraan privat.</li>
           <li>Pengelolaan barang yang siap dipinjamkan, termasuk unggah foto barang.</li>
           <li>Pembuatan Quest, penawaran barang oleh pemilik, penerimaan atau penolakan tawaran, dan pencatatan serah terima.</li>
+          <li>Chat tawaran untuk berdiskusi, mengirim pesan suara, gambar, video, atau dokumen, serta mengusulkan dan menyepakati titik kumpul.</li>
           <li>Transaksi dengan konfirmasi dua pihak, pengajuan pengembalian, penyelesaian transaksi, dan pembukaan sengketa.</li>
           <li>Notifikasi dalam aplikasi, sistem reputasi komunitas, pelaporan, pemblokiran pengguna, dan panel moderasi pengelola.</li>
         </ul>
         <p>
-          Beberapa fitur belum tersedia dan tidak menjadi bagian dari layanan saat ini, antara lain pesan langsung di
-          aplikasi, panggilan, pembayaran atau deposit, peta lokasi temu, ulasan publik, verifikasi identitas atau alamat,
-          dan asuransi barang. Pengelola dapat menambah atau menghentikan fitur dengan tetap menghormati ketentuan ini dan
-          hukum yang berlaku.
+          Beberapa fitur belum tersedia dan tidak menjadi bagian dari layanan saat ini, antara lain panggilan suara atau
+          video, pembayaran atau deposit, peta lokasi temu di dalam aplikasi, ulasan publik, verifikasi identitas atau
+          alamat, dan asuransi barang. Pengelola dapat menambah atau menghentikan fitur dengan tetap menghormati ketentuan
+          ini dan hukum yang berlaku.
         </p>
         <h3>Persetujuan pengguna</h3>
         <p>
@@ -125,15 +126,19 @@ export default function TermsPage() {
         <h3>Pengajuan dan penerimaan permintaan peminjaman</h3>
         <p>
           Pemilik barang yang memiliki barang sesuai kategori, radius, dan durasi dapat menawarkan barangnya untuk satu
-          Quest. Satu Quest hanya dapat memiliki satu tawaran aktif pada satu waktu. Peminjam kemudian memilih untuk
-          menerima atau menolak tawaran tersebut. Jika ditolak, Quest berakhir dengan status ditolak dan barang dikembalikan
-          ke status tersedia. Jika diterima, sistem membuat transaksi antara peminjam dan pemilik barang.
+          Quest. Satu Quest hanya dapat memiliki satu tawaran aktif pada satu waktu. Selama tawaran aktif, Quest tidak
+          ditampilkan di daftar Quest publik. Peminjam kemudian memilih untuk menyetujui atau menolak tawaran tersebut.
+          Penolakan wajib disertai alasan. Jika ditolak, tawaran berstatus ditolak, barang dikembalikan ke status tersedia,
+          dan Quest kembali muncul di daftar Quest publik. Jika disetujui, sistem membuat transaksi antara peminjam dan
+          pemilik barang.
         </p>
         <h3>Komunikasi antara peminjam dan pemilik barang</h3>
         <p>
-          Saat ini Just Lend It belum menyediakan fitur pesan langsung atau panggilan di dalam aplikasi, dan belum
-          menyediakan fitur titik temu di peta. Peminjam dan pemilik barang perlu menyepakati waktu, tempat serah terima,
-          dan hal lain di luar aplikasi melalui kanal yang disepakati bersama. Berhati-hatilah dengan permintaan di luar
+          Setelah tawaran barang dikirim, sistem membuka halaman chat khusus antara peminta dan pemilik barang. Chat
+          mendukung pesan teks, pesan suara, gambar, video, dan dokumen. Kedua pihak dapat mengusulkan titik kumpul
+          beserta catatan dan koordinat lokasi bila dilampirkan; titik kumpul berstatus disepakati setelah pihak lain
+          menyetujui usulan tersebut. Usulan koordinat dapat dibuka melalui tautan peta eksternal. Panggilan suara atau
+          video belum tersedia. Pengguna tetap perlu mematuhi hukum dan berhati-hatilah dengan permintaan di luar
           kesepakatan, jangan membagikan kode OTP, dan laporkan aktivitas mencurigakan melalui fitur laporan.
         </p>
         <h3>Durasi peminjaman dan pengembalian</h3>

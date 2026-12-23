@@ -45,7 +45,7 @@ export default function TransactionActions({
   const hasPrimary = handoverStage || canRequestReturn || canConfirmReturn;
 
   function openDispute() {
-    if (!confirm("Buka sengketa untuk transaksi ini? Tim komunitas akan meninjau laporanmu.")) return;
+    if (!confirm("Buka permasalahan untuk transaksi ini? Tim komunitas akan meninjau laporanmu.")) return;
     const description = prompt("Ceritakan kendalanya") || "Perlu bantuan menyelesaikan transaksi.";
     send("OPEN_DISPUTE", description);
   }
@@ -116,10 +116,10 @@ export default function TransactionActions({
       {canDispute && (
         <div className="action-panel danger-zone">
           <h2>Ada kendala?</h2>
-          <p className="small">Buka sengketa jika barang tidak sesuai atau ada masalah lain. Transaksi akan ditahan untuk ditinjau.</p>
+          <p className="small">Buka permasalahan jika barang tidak sesuai atau ada masalah lain. Transaksi akan ditahan untuk ditinjau.</p>
           <button type="button" className="btn coral block" disabled={busy} onClick={openDispute}>
             <AlertTriangle size={16} aria-hidden="true" />
-            {busy ? "Memproses…" : "Minta bantuan / laporkan sengketa"}
+            {busy ? "Memproses…" : "Minta bantuan / laporkan permasalahan"}
           </button>
         </div>
       )}

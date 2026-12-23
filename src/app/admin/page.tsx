@@ -127,7 +127,7 @@ export default async function Admin() {
     ["Barang", items],
     ["Quest aktif", quests],
     ["Transaksi", transactions],
-    ["Sengketa", openDisputeCount],
+    ["Permasalahan", openDisputeCount],
   ];
   return (
     <>
@@ -137,7 +137,7 @@ export default async function Admin() {
           <div>
             <span className="eyebrow">Moderasi</span>
             <h1>Moderasi komunitas</h1>
-            <p className="sub">Ringkasan data, sengketa, laporan terbuka, dan audit tindakan admin.</p>
+            <p className="sub">Ringkasan data, permasalahan, laporan terbuka, dan audit tindakan admin.</p>
           </div>
         </div>
 
@@ -151,7 +151,7 @@ export default async function Admin() {
         </section>
 
         <div className="sectionhead">
-          <h2>Sengketa terbuka</h2>
+          <h2>Permasalahan terbuka</h2>
         </div>
         {disputes.length ? (
           <div className="stack-lg">
@@ -176,7 +176,7 @@ export default async function Admin() {
                 <article className="card detail-card dispute-card" key={d.id}>
                   <div className="chat-offer-head">
                     <div>
-                      <span className="eyebrow">Sengketa terbuka</span>
+                      <span className="eyebrow">Permasalahan terbuka</span>
                       <h2>{t.quest.title || t.quest.itemName}</h2>
                       <p className="sub">
                         Barang: <strong style={{ color: "var(--text)" }}>{t.item.name}</strong> · Transaksi{" "}
@@ -198,7 +198,7 @@ export default async function Admin() {
                       <dd>{fmtDateTime(d.createdAt)}</dd>
                     </div>
                     <div>
-                      <dt>Status sebelum sengketa</dt>
+                      <dt>Status sebelum permasalahan</dt>
                       <dd>
                         <StatusBadge status={previousStatus} kind="transaction" />
                       </dd>
@@ -273,15 +273,15 @@ export default async function Admin() {
         ) : (
           <EmptyState
             icon={ShieldCheck}
-            title="Tidak ada sengketa terbuka"
-            description="Sengketa yang dibuka pengguna dari halaman transaksi akan tampil di sini."
+            title="Tidak ada permasalahan terbuka"
+            description="Permasalahan yang dibuka pengguna dari halaman transaksi akan tampil di sini."
           />
         )}
 
         {resolvedDisputes.length > 0 && (
           <>
             <div className="sectionhead">
-              <h2>Sengketa selesai</h2>
+              <h2>Permasalahan selesai</h2>
             </div>
             <div className="table-wrap">
               <table className="data-table">
@@ -360,7 +360,7 @@ export default async function Admin() {
           <EmptyState
             icon={ShieldCheck}
             title="Tidak ada laporan umum terbuka"
-            description="Laporan umum baru dari komunitas akan tampil di tabel ini. Sengketa transaksi tampil di bagian Sengketa terbuka."
+            description="Laporan umum baru dari komunitas akan tampil di tabel ini. Permasalahan transaksi tampil di bagian Permasalahan terbuka."
           />
         )}
 

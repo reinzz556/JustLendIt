@@ -14,10 +14,10 @@ const EVENT_LABELS: Record<string, string> = {
   HANDOVER_CONFIRM: "Konfirmasi serah terima",
   REQUEST_RETURN: "Pengajuan pengembalian",
   RETURN_CONFIRM: "Konfirmasi barang kembali",
-  OPEN_DISPUTE: "Sengketa dibuka",
-  DISPUTE_CONTINUE: "Sengketa diputuskan: transaksi dilanjutkan",
-  DISPUTE_FORCE_RETURN: "Sengketa diputuskan: barang harus dikembalikan",
-  DISPUTE_CANCEL: "Sengketa diputuskan: transaksi dibatalkan",
+  OPEN_DISPUTE: "Permasalahan dibuka",
+  DISPUTE_CONTINUE: "Permasalahan diputuskan: transaksi dilanjutkan",
+  DISPUTE_FORCE_RETURN: "Permasalahan diputuskan: barang harus dikembalikan",
+  DISPUTE_CANCEL: "Permasalahan diputuskan: transaksi dibatalkan",
 };
 
 export default async function TransactionDetail({ params }: { params: Promise<{ id: string }> }) {
@@ -165,7 +165,7 @@ export default async function TransactionDetail({ params }: { params: Promise<{ 
               <section className="card detail-card">
                 <h2 className="card-title">Lokasi terakhir peminjam</h2>
                 <p className="small">
-                  Bagikan lokasi terakhir saat barang sedang dipinjam atau dalam sengketa agar pengelola dapat membantu
+                  Bagikan lokasi terakhir saat barang sedang dipinjam atau dalam permasalahan agar pengelola dapat membantu
                   pengembalian.
                 </p>
                 <LocationShare

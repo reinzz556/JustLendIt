@@ -37,7 +37,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const parsed = inputSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json(
-      { error: parsed.error.issues[0]?.message || "Tindakan sengketa tidak valid." },
+      { error: parsed.error.issues[0]?.message || "Tindakan permasalahan tidak valid." },
       { status: 400 },
     );
   }
@@ -86,8 +86,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         eventType = "DISPUTE_CONTINUE";
         const message = `Pengelola mengizinkan transaksi dilanjutkan. Alasan: ${reason}`;
         notification = [
-          { title: "Sengketa diputuskan", message, type: "DISPUTE_RESOLVED" },
-          { title: "Sengketa diputuskan", message, type: "DISPUTE_RESOLVED" },
+          { title: "Permasalahan diputuskan", message, type: "DISPUTE_RESOLVED" },
+          { title: "Permasalahan diputuskan", message, type: "DISPUTE_RESOLVED" },
         ];
       } else {
         const handoverCount = t.events.filter((e) => e.eventType === "HANDOVER_CONFIRM").length;
@@ -105,7 +105,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
               type: "DISPUTE_FORCE_RETURN",
             },
             {
-              title: "Sengketa diputuskan: barang dikembalikan",
+              title: "Permasalahan diputuskan: barang dikembalikan",
               message: `Pengelola meminta peminjam mengembalikan barang. Konfirmasi setelah barang kamu terima. Alasan: ${reason}`,
               type: "DISPUTE_FORCE_RETURN",
             },
@@ -118,12 +118,12 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
           notification = [
             {
               title: "Transaksi dibatalkan",
-              message: `Pengelola membatalkan transaksi setelah sengketa. Alasan: ${reason}`,
+              message: `Pengelola membatalkan transaksi setelah permasalahan. Alasan: ${reason}`,
               type: "DISPUTE_CANCELLED",
             },
             {
               title: "Transaksi dibatalkan",
-              message: `Pengelola membatalkan transaksi setelah sengketa. Alasan: ${reason}`,
+              message: `Pengelola membatalkan transaksi setelah permasalahan. Alasan: ${reason}`,
               type: "DISPUTE_CANCELLED",
             },
           ];
@@ -199,11 +199,11 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     return NextResponse.json({ ok: true, ...result });
   } catch (e) {
     if (e instanceof Error && e.message === "NOT_FOUND") {
-      return NextResponse.json({ error: "Sengketa tidak ditemukan." }, { status: 404 });
+      return NextResponse.json({ error: "Permasalahan tidak ditemukan." }, { status: 404 });
     }
     if (e instanceof Error && e.message === "CLOSED") {
-      return NextResponse.json({ error: "Sengketa ini sudah diputuskan." }, { status: 409 });
+      return NextResponse.json({ error: "Permasalahan ini sudah diputuskan." }, { status: 409 });
     }
-    return NextResponse.json({ error: "Keputusan sengketa gagal disimpan." }, { status: 500 });
+    return NextResponse.json({ error: "Keputusan permasalahan gagal disimpan." }, { status: 500 });
   }
 }

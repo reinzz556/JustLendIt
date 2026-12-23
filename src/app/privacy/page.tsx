@@ -93,11 +93,11 @@ export default function PrivacyPage() {
           <li>
             Data transaksi: peminjam, pemilik barang, tanggal pinjam, perkiraan tanggal kembali, tanggal kembali
             sebenarnya, status, dan peristiwa transaksi (konfirmasi serah terima, pengajuan pengembalian, konfirmasi
-            pengembalian, sengketa) beserta waktu dan pelakunya. Data transaksi juga menyimpan koordinat dan waktu lokasi
+            pengembalian, permasalahan) beserta waktu dan pelakunya. Data transaksi juga menyimpan koordinat dan waktu lokasi
             terakhir yang dibagikan peminjam melalui halaman transaksi.
           </li>
           <li>
-            Catatan sengketa: pihak yang membuka, alasan, deskripsi, status, keputusan pengelola (lanjut, paksa kembali,
+            Catatan permasalahan: pihak yang membuka, alasan, deskripsi, status, keputusan pengelola (lanjut, paksa kembali,
             atau batal), alasan keputusan, admin yang memutuskan, dan waktu penyelesaian.
           </li>
           <li>Catatan poin kepercayaan (jenis poin, jumlah, alasan) dan data transaksi terkait.</li>
@@ -139,7 +139,7 @@ export default function PrivacyPage() {
           <li>Memfasilitasi tawaran, transaksi, konfirmasi serah terima, pengembalian, dan penyelesaian transaksi.</li>
           <li>Mengelola reputasi komunitas, poin Peminjam Handal, poin Peminjamkan Handal, dan skor kepercayaan.</li>
           <li>Mencegah penyalahgunaan, penipuan, spam, dan aktivitas mencurigakan melalui pembatasan laju dan penanda risiko internal.</li>
-          <li>Menangani laporan, sengketa, moderasi, dan penyediaan dukungan pengguna.</li>
+          <li>Menangani laporan, permasalahan, moderasi, dan penyediaan dukungan pengguna.</li>
           <li>Memenuhi kewajiban hukum, menegakkan ketentuan layanan, serta melindungi hak dan keamanan pengguna dan pengelola.</li>
         </ul>
         <p>
@@ -185,7 +185,7 @@ export default function PrivacyPage() {
             barang atau Quest yang masih ada di database; data tersebut tetap tersimpan selama barang atau Quest masih ada.
           </li>
           <li>
-            Selama barang dipinjam atau dalam sengketa, peminjam dapat membagikan lokasi terakhir melalui tombol di halaman
+            Selama barang dipinjam atau dalam permasalahan, peminjam dapat membagikan lokasi terakhir melalui tombol di halaman
             transaksi. Browser hanya mengambil lokasi setelah tombol ditekan dan izin browser diberikan. Koordinat dan
             waktu pembagian hanya dapat dilihat pengelola melalui panel moderasi dan tidak ditampilkan ke pengguna lain.
           </li>
@@ -249,7 +249,7 @@ export default function PrivacyPage() {
         <h3>Karena kewajiban hukum</h3>
         <p>
           Data dapat diungkapkan kepada otoritas yang berwenang atau pihak lain jika diwajibkan oleh hukum, perintah yang
-          sah, atau diperlukan untuk melindungi hak, keamanan, dan mencegah penyalahgunaan. Laporan, sengketa, dan data
+          sah, atau diperlukan untuk melindungi hak, keamanan, dan mencegah penyalahgunaan. Laporan, permasalahan, dan data
           audit admin dapat diakses oleh pengelola yang berwenang untuk keperluan moderasi.
         </p>
       </section>
@@ -297,13 +297,13 @@ export default function PrivacyPage() {
           <li>Catatan kode OTP yang sudah dipakai atau kedaluwarsa tetap dapat tersimpan untuk pencegahan penyalahgunaan.</li>
           <li>Data pembatasan laju disimpan dan diperbarui selama diperlukan untuk membatasi percobaan yang tidak wajar.</li>
           <li>
-            Riwayat transaksi, peristiwa transaksi, sengketa, laporan, catatan reputasi, dan log audit admin disimpan untuk
-            menjaga integritas transaksi, penyelesaian sengketa, moderasi, dan pemenuhan kewajiban hukum. Saat ini belum ada
+            Riwayat transaksi, peristiwa transaksi, permasalahan, laporan, catatan reputasi, dan log audit admin disimpan untuk
+            menjaga integritas transaksi, penyelesaian permasalahan, moderasi, dan pemenuhan kewajiban hukum. Saat ini belum ada
             jadwal penghapusan otomatis untuk riwayat tersebut.
           </li>
           <li>
             Permintaan penghapusan data akan ditindaklanjuti dengan menghapus atau menganonimkan data sesuai ketentuan,
-            kecuali data yang wajib disimpan untuk kewajiban hukum, penyelesaian sengketa, atau keamanan.
+            kecuali data yang wajib disimpan untuk kewajiban hukum, penyelesaian permasalahan, atau keamanan.
           </li>
           <li>
             Data dalam cadangan mengikuti siklus rotasi cadangan. Penghapusan di database utama tidak langsung menghapus

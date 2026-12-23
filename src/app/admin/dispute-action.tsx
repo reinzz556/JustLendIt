@@ -27,10 +27,10 @@ export default function DisputeAction({ id, borrowedPhase }: { id: string; borro
         body: JSON.stringify({ action, reason }),
       });
       const j = await r.json();
-      if (!r.ok) throw new Error(j.error || "Keputusan sengketa gagal disimpan.");
+      if (!r.ok) throw new Error(j.error || "Keputusan permasalahan gagal disimpan.");
       location.reload();
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Keputusan sengketa gagal disimpan.");
+      alert(e instanceof Error ? e.message : "Keputusan permasalahan gagal disimpan.");
     } finally {
       setBusy(false);
     }

@@ -45,7 +45,7 @@ const MAPS: Record<Kind, Record<string, Entry>> = {
     REJECTED: { label: "Ditolak", ...T.reject },
     CANCELLED: { label: "Dibatalkan", ...T.stop },
     EXPIRED: { label: "Kedaluwarsa", ...T.stop },
-    DISPUTED: { label: "Sengketa", ...T.danger },
+    DISPUTED: { label: "Permasalahan", ...T.danger },
   },
   transaction: {
     ACCEPTED: { label: "Menunggu serah terima", ...T.schedule },
@@ -53,7 +53,7 @@ const MAPS: Record<Kind, Record<string, Entry>> = {
     BORROWED: { label: "Dipinjam", ...T.active },
     RETURN_REQUESTED: { label: "Pengembalian diajukan", ...T.returnWait },
     COMPLETED: { label: "Selesai", ...T.done },
-    DISPUTED: { label: "Sengketa", ...T.danger },
+    DISPUTED: { label: "Permasalahan", ...T.danger },
     CANCELLED: { label: "Dibatalkan", ...T.stop },
   },
   item: {

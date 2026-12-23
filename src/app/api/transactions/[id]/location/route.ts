@@ -28,7 +28,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
   if (!["BORROWED", "RETURN_REQUESTED", "DISPUTED"].includes(transaction.status)) {
     return NextResponse.json(
-      { error: "Lokasi hanya dapat dibagikan selama barang dipinjam atau dalam sengketa." },
+      { error: "Lokasi hanya dapat dibagikan selama barang dipinjam atau dalam permasalahan." },
       { status: 409 },
     );
   }

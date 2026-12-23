@@ -85,7 +85,7 @@ export default function LocationShare({
         <span>Belum ada lokasi yang dibagikan.</span>
       )}
       <span className="small">
-        Lokasi ini hanya dilihat pengelola saat meninjau sengketa dan tidak ditampilkan ke pengguna lain.
+        Lokasi ini hanya dilihat pengelola saat meninjau permasalahan dan tidak ditampilkan ke pengguna lain.
       </span>
       {error && (
         <p className="formerror" role="alert" aria-live="assertive">

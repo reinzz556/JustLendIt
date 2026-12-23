@@ -189,9 +189,9 @@ export default async function Home() {
               <span className="bento-icon" aria-hidden="true">
                 <ShieldAlert size={20} />
               </span>
-              <h3>Sengketa</h3>
+              <h3>Permasalahan</h3>
               <p className="sub">
-                Jika ada kendala, salah satu pihak bisa membuka sengketa sebelum transaksi selesai. Tim komunitas meninjau
+                Jika ada kendala, salah satu pihak bisa membuka permasalahan sebelum transaksi selesai. Tim komunitas meninjau
                 laporan lewat panel moderasi.
               </p>
             </article>

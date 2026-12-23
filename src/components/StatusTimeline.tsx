@@ -42,7 +42,7 @@ function transactionState(
       steps,
       current,
       alert: {
-        text: "Transaksi sedang dalam sengketa. Tim komunitas akan meninjau laporan ini.",
+        text: "Transaksi sedang dalam permasalahan. Tim komunitas akan meninjau laporan ini.",
         tone: "coral",
       },
     };
@@ -68,7 +68,7 @@ function questState(status: string): { steps: Step[]; current: number; alert?: {
     return {
       steps,
       current: 3,
-      alert: { text: "Quest terkait sedang dalam sengketa.", tone: "coral" },
+      alert: { text: "Quest terkait sedang dalam permasalahan.", tone: "coral" },
     };
   }
   if (status === "CANCELLED") {

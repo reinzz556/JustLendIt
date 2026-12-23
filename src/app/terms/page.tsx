@@ -51,7 +51,7 @@ export default function TermsPage() {
           <li>Pengelolaan barang yang siap dipinjamkan, termasuk unggah foto barang.</li>
           <li>Pembuatan Quest, penawaran barang oleh pemilik, penerimaan atau penolakan tawaran, dan pencatatan serah terima.</li>
           <li>Chat tawaran untuk berdiskusi, mengirim pesan suara, gambar, video, atau dokumen, serta mengusulkan dan menyepakati titik kumpul.</li>
-          <li>Transaksi dengan konfirmasi dua pihak, pengajuan pengembalian, penyelesaian transaksi, dan pembukaan sengketa.</li>
+          <li>Transaksi dengan konfirmasi dua pihak, pengajuan pengembalian, penyelesaian transaksi, dan pembukaan permasalahan.</li>
           <li>Notifikasi dalam aplikasi, sistem reputasi komunitas, pelaporan, pemblokiran pengguna, dan panel moderasi pengelola.</li>
         </ul>
         <p>
@@ -93,7 +93,7 @@ export default function TermsPage() {
         <p>Pengguna dilarang:</p>
         <ul>
           <li>Menggunakan identitas, nama, atau username milik orang lain dengan maksud menyesatkan.</li>
-          <li>Membuat akun untuk menipu, mengirim spam, atau memalsukan laporan dan sengketa.</li>
+          <li>Membuat akun untuk menipu, mengirim spam, atau memalsukan laporan dan permasalahan.</li>
           <li>Mengakses akun, data, atau sistem tanpa izin, termasuk mencoba menembus pembatasan keamanan.</li>
           <li>Menggunakan otomasi, skrip, atau alat lain untuk mengambil data atau membebani layanan secara tidak wajar.</li>
           <li>Memakai akun untuk kegiatan yang melanggar hukum atau merugikan pengguna lain.</li>
@@ -146,9 +146,9 @@ export default function TermsPage() {
           Kedua pihak wajib mematuhi tanggal mulai dan tanggal target pengembalian yang tercatat pada Quest dan transaksi.
           Perubahan kesepakatan di luar aplikasi tidak mengubah catatan transaksi. Peminjam mengajukan pengembalian melalui
           aplikasi, lalu pemilik barang mengonfirmasi bahwa barang telah kembali. Transaksi selesai setelah konfirmasi
-          pemilik barang. Selama barang dipinjam atau dalam sengketa, peminjam dapat membagikan lokasi terakhirnya melalui
+          pemilik barang. Selama barang dipinjam atau dalam permasalahan, peminjam dapat membagikan lokasi terakhirnya melalui
           tombol di halaman transaksi. Koordinat dan waktu pembagian hanya dapat dilihat pengelola untuk membantu
-          pengembalian dan peninjauan sengketa.
+          pengembalian dan peninjauan permasalahan.
         </p>
         <h3>Tanggung jawab kedua pihak selama transaksi</h3>
         <ul>
@@ -162,8 +162,8 @@ export default function TermsPage() {
           Keterlambatan pengembalian dapat memengaruhi skor kepercayaan peminjam dan dapat memicu penanda risiko internal.
           Aplikasi tidak mengenakan denda otomatis dan tidak menyediakan kompensasi, asuransi, atau dana ganti rugi.
           Kehilangan atau kerusakan barang harus diselesaikan oleh peminjam dan pemilik barang sesuai kesepakatan mereka dan
-          hukum yang berlaku. Jika terjadi perselisihan, salah satu pihak dapat membuka sengketa sebelum transaksi selesai
-          dan/atau mengirim laporan. Pengelola dapat meninjau sengketa dan laporan melalui panel moderasi, lalu memutuskan
+          hukum yang berlaku. Jika terjadi perselisihan, salah satu pihak dapat membuka permasalahan sebelum transaksi selesai
+          dan/atau mengirim laporan. Pengelola dapat meninjau permasalahan dan laporan melalui panel moderasi, lalu memutuskan
           apakah transaksi boleh dilanjutkan atau peminjam dipaksa mengembalikan barang. Bila barang belum diserahkan,
           pengelola dapat membatalkan transaksi. Setiap keputusan wajib disertai alasan dan dicatat di log audit. Pengelola
           tidak menjadi pihak dalam perjanjian peminjaman.
@@ -179,7 +179,7 @@ export default function TermsPage() {
           <li>Menjaga komunikasi yang sopan, saling menghormati, serta tidak melakukan pelecehan, ancaman, ujaran kebencian, atau diskriminasi.</li>
           <li>Menghormati kesepakatan peminjaman, termasuk durasi, cara pemakaian, dan proses pengembalian.</li>
           <li>Bertanggung jawab atas barang yang dipinjam maupun dipinjamkan sesuai kesepakatan.</li>
-          <li>Menggunakan fitur laporan dan sengketa dengan itikad baik dan tidak mengirim laporan palsu.</li>
+          <li>Menggunakan fitur laporan dan permasalahan dengan itikad baik dan tidak mengirim laporan palsu.</li>
         </ul>
         <p>Pengguna dilarang:</p>
         <ul>
@@ -216,7 +216,7 @@ export default function TermsPage() {
           </li>
         </ul>
         <p>
-          Catatan transaksi (peristiwa serah terima, pengajuan pengembalian, penyelesaian, sengketa) dan buku besar poin
+          Catatan transaksi (peristiwa serah terima, pengajuan pengembalian, penyelesaian, permasalahan) dan buku besar poin
           disimpan untuk menghitung reputasi. Pengembalian terlambat sebanyak tiga kali atau lebih dapat menandai akun dengan
           penanda risiko internal. Penanda ini bukan temuan pelanggaran, tidak ditampilkan di profil publik, dan hanya
           digunakan untuk kebutuhan moderasi.
@@ -245,8 +245,8 @@ export default function TermsPage() {
             dalam log audit. Akun yang ditangguhkan tidak dapat memakai layanan sampai dipulihkan.
           </li>
           <li>
-            <strong>Penyelesaian sengketa:</strong> sengketa dibuka oleh salah satu pihak sebelum transaksi selesai. Status
-            transaksi dan Quest berubah menjadi sengketa dan ditinjau pengelola melalui panel moderasi. Pengelola dapat
+            <strong>Penyelesaian permasalahan:</strong> permasalahan dibuka oleh salah satu pihak sebelum transaksi selesai. Status
+            transaksi dan Quest berubah menjadi permasalahan dan ditinjau pengelola melalui panel moderasi. Pengelola dapat
             mengizinkan transaksi lanjut, memaksa peminjam mengembalikan barang, atau membatalkan transaksi bila barang
             belum diserahkan. Alasan keputusan, keputusan yang diambil, admin, dan waktu penyelesaian dicatat.
           </li>

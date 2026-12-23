@@ -10,6 +10,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import Radar from "@/components/Radar";
+import { currentUser } from "@/lib/security";
 
 const SAMPLE_PINS = [
   { label: "Bor", top: 28, left: 32, tone: "cyan" as const },
@@ -36,7 +37,8 @@ const STEPS = [
   { title: "Kembalikan", text: "Peminjam mengajukan pengembalian, lalu pemilik mengonfirmasi barang kembali." },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const user = await currentUser();
   return (
     <div className="landing">
       <header className="appheader">
@@ -56,12 +58,20 @@ export default function Home() {
             </a>
           </nav>
           <div className="header-actions">
-            <Link className="btn secondary" href="/login">
-              Masuk
-            </Link>
-            <Link className="btn" href="/register">
-              Gabung
-            </Link>
+            {user ? (
+              <Link className="btn" href="/dashboard">
+                Buka dashboard
+              </Link>
+            ) : (
+              <>
+                <Link className="btn secondary" href="/login">
+                  Masuk
+                </Link>
+                <Link className="btn" href="/register">
+                  Gabung
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -79,8 +89,8 @@ export default function Home() {
               <Link className="btn" href="/quests">
                 Jelajahi Quest <ArrowRight size={16} aria-hidden="true" />
               </Link>
-              <Link className="btn secondary" href="/register">
-                Mulai berbagi
+              <Link className="btn secondary" href={user ? "/dashboard" : "/register"}>
+                {user ? "Buka dashboard" : "Mulai berbagi"}
               </Link>
             </div>
             <span className="hero-note">
@@ -188,9 +198,9 @@ export default function Home() {
             </article>
           </div>
           <div className="section" style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center" }}>
-            <Link className="btn" href="/register">
+            <Link className="btn" href={user ? "/dashboard" : "/register"}>
               <HandHeart size={16} aria-hidden="true" />
-              Mulai berbagi
+              {user ? "Buka dashboard" : "Mulai berbagi"}
             </Link>
             <Link className="btn ghost" href="/quests">
               Jelajahi Quest

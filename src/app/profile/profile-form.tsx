@@ -64,12 +64,17 @@ export default function ProfileForm() {
     }
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
-        const r = await fetch("/api/profile", {
-          method: "PATCH",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
-        });
-        setN(r.ok ? "Lokasi perkiraan tersimpan secara privat." : "Lokasi gagal disimpan.");
+        try {
+          const r = await fetch("/api/profile", {
+            method: "PATCH",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
+          });
+          const j = await r.json().catch(() => null);
+          setN(r.ok ? "Lokasi perkiraan tersimpan secara privat." : j?.error || "Lokasi gagal disimpan.");
+        } catch {
+          setN("Lokasi gagal disimpan. Periksa koneksi lalu coba lagi.");
+        }
       },
       () => setN("Izin lokasi tidak diberikan. Kamu tetap bisa mengisi wilayah manual."),
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }

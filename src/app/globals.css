@@ -78,6 +78,11 @@
 
 html { scroll-behavior: smooth; }
 
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -188,6 +193,7 @@ img { max-width: 100%; display: block; }
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  min-width: 0;
 }
 .brand {
   display: inline-flex;
@@ -198,6 +204,7 @@ img { max-width: 100%; display: block; }
   font-size: 20px;
   letter-spacing: -0.02em;
   white-space: nowrap;
+  min-width: 0;
 }
 .brandmark {
   width: 48px;
@@ -236,7 +243,7 @@ img { max-width: 100%; display: block; }
   border-color: var(--line-strong);
   box-shadow: inset 0 -2px 0 var(--lime);
 }
-.header-actions { display: flex; align-items: center; gap: 6px; }
+.header-actions { display: flex; align-items: center; gap: 6px; flex: none; }
 .iconbtn {
   width: 44px;
   height: 44px;
@@ -539,7 +546,7 @@ img { max-width: 100%; display: block; }
 /* Radar: piringan 3D, POV dari belakang-atas, miring sedikit ke kiri */
 .radar {
   position: relative;
-  width: min(100%, 360px);
+  width: min(72%, 360px);
   aspect-ratio: 1 / 0.92;
   flex: none;
   perspective: 900px;
@@ -1480,9 +1487,6 @@ img { max-width: 100%; display: block; }
 }
 
 @media (min-width: 800px) {
-  .nav { display: flex; }
-  .bottomnav { display: none; }
-  .shell { padding-bottom: 56px; }
   .hero { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); padding: 64px 0 72px; }
   .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .step { grid-template-columns: 1fr; }
@@ -1518,8 +1522,26 @@ img { max-width: 100%; display: block; }
   .sitefooter-bottom { padding: 16px 24px 24px; }
 }
 
-@media (max-width: 799px) {
+@media (min-width: 1100px) {
+  .nav { display: flex; }
+  .bottomnav { display: none; }
+  .shell { padding-bottom: 56px; }
+  .nav-link { padding: 6px 10px; }
+  .header-actions a.iconbtn[href="/transactions"],
+  .header-actions a.iconbtn[href="/chat"],
+  .header-actions a.iconbtn[href="/admin"] { display: none; }
+}
+
+@media (max-width: 1099px) {
   body:has(.bottomnav) .sitefooter { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 600px) {
+  .appheader .brand { font-size: 0; gap: 0; }
+  .appheader .brandmark { width: 42px; height: 42px; padding: 4px; }
+  .header-inner { gap: 8px; }
+  .header-actions { gap: 2px; }
+  .header-actions .iconbtn { width: 40px; height: 40px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

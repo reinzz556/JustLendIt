@@ -1683,7 +1683,8 @@ img { max-width: 100%; display: block; }
   flex-direction: column;
   gap: 8px;
   background: color-mix(in srgb, var(--bg) 70%, var(--surface));
-  overscroll-behavior: contain;
+  overscroll-behavior: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .chat-empty { margin: auto; color: var(--muted); font-size: 14px; text-align: center; max-width: 44ch; }
 .chat-row { display: flex; }
@@ -1824,6 +1825,16 @@ img { max-width: 100%; display: block; }
 .chat-list-arrow { align-self: center; color: var(--muted); }
 @media (min-width: 720px) {
   .chat-info { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+}
+@media (max-width: 719px) {
+  /* Di layar kecil, pesan ikut mengalir bersama halaman agar gulir tidak tertahan di kotak chat. */
+  .chat-messages {
+    height: auto;
+    max-height: none;
+    min-height: 180px;
+    overflow-y: visible;
+    overscroll-behavior: auto;
+  }
 }
 @media (max-width: 520px) {
   .chat-send-text { display: none; }

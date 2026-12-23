@@ -1,24 +1,51 @@
 @import "tailwindcss";
 
+/*
+  Tema biru: biru-putih pada mode terang, biru-hitam pada mode gelap.
+  Nama token --lime dan --cyan dipertahankan agar kelas lama tetap jalan:
+  --lime = aksen utama (biru), --cyan = aksen sekunder (biru langit).
+*/
 :root {
-  --bg: #0B1220;
-  --surface: #121C2F;
-  --surface-2: #1A2740;
-  --line: #26354F;
-  --line-strong: #5B7099;
-  --text: #EAF0FA;
-  --muted: #9FB0CB;
-  --lime: #C6F135;
-  --cyan: #3DD6F5;
-  --coral: #FF7A59;
-  --amber: #FFC857;
-  --green: #45D69A;
-  --on-lime: #0B1220;
+  color-scheme: light;
+  --bg: #F2F7FF;
+  --surface: #FFFFFF;
+  --surface-2: #E7F0FC;
+  --line: #D2E0F5;
+  --line-strong: #7791BC;
+  --text: #081A36;
+  --muted: #445B7E;
+  --lime: #1D5BD6;
+  --cyan: #0A6EB8;
+  --coral: #C0392B;
+  --amber: #8F5A00;
+  --green: #157A4F;
+  --on-lime: #FFFFFF;
+  --on-danger: #FFFFFF;
   --radius-control: 8px;
   --radius-card: 14px;
   --font-display: var(--font-space), "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-jakarta), "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #040914;
+    --surface: #0A1526;
+    --surface-2: #10213C;
+    --line: #1C3154;
+    --line-strong: #506C9E;
+    --text: #EAF2FF;
+    --muted: #94A9CA;
+    --lime: #4C9AF5;
+    --cyan: #56C8F0;
+    --coral: #FF7A6B;
+    --amber: #F5C451;
+    --green: #46D69C;
+    --on-lime: #04101F;
+    --on-danger: #04101F;
+  }
 }
 
 @theme inline {
@@ -265,7 +292,7 @@ img { max-width: 100%; display: block; }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 .btn.secondary { background: var(--surface-2); color: var(--text); border-color: var(--line-strong); }
 .btn.ghost { background: transparent; color: var(--text); border-color: var(--line-strong); }
-.btn.danger { background: var(--coral); color: var(--on-lime); }
+.btn.danger { background: var(--coral); color: var(--on-danger); }
 .btn.coral { background: transparent; color: var(--coral); border-color: var(--coral); }
 .btn.block { width: 100%; }
 .btn-spinner {
@@ -324,7 +351,6 @@ img { max-width: 100%; display: block; }
   color: var(--muted);
   font-size: 14px;
 }
-.authform input[type="date"] { color-scheme: dark; }
 .authform .check {
   display: flex;
   align-items: center;

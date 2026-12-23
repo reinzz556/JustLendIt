@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -9,6 +9,13 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", 
 export const metadata: Metadata = {
   title: "Just Lend It | Borrow Nearby. Share Freely.",
   description: "Butuh sesuatu sebentar? Pinjam dari tetangga. Tawarkan barang yang jarang dipakai dan berbagi dengan aman di lingkunganmu.",
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F2F7FF" },
+    { media: "(prefers-color-scheme: dark)", color: "#040914" },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

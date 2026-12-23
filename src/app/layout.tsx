@@ -1,4 +1,20 @@
 import type { Metadata } from "next";
+import { Space_Grotesk, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-export const metadata: Metadata={title:"Just Lend It | Borrow Nearby. Share Freely.",description:"Find what you need. Lend what you have. Make sharing part of everyday life."};
-export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="en"><body>{children}</body></html>}
+
+const display = Space_Grotesk({ subsets: ["latin"], variable: "--font-space", display: "swap" });
+const body = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
+
+export const metadata: Metadata = {
+  title: "Just Lend It | Borrow Nearby. Share Freely.",
+  description: "Butuh sesuatu sebentar? Pinjam dari tetangga. Tawarkan barang yang jarang dipakai dan berbagi dengan aman di lingkunganmu.",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="id" className={`${display.variable} ${body.variable} ${mono.variable}`}>
+      <body>{children}</body>
+    </html>
+  );
+}

@@ -178,20 +178,20 @@ img { max-width: 100%; display: block; }
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 18px;
+  font-size: 20px;
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
 .brandmark {
-  width: 36px;
-  height: 36px;
+  width: 48px;
+  height: 48px;
   border-radius: var(--radius-control);
-  background: #FFFFFF;
+  background: color-mix(in srgb, var(--cyan) 12%, var(--surface));
   border: 1px solid var(--line);
-  padding: 3px;
+  padding: 5px;
   display: grid;
   place-items: center;
   flex: none;

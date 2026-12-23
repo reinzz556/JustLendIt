@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, HeartHandshake } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Radar from "@/components/Radar";
 
 const COPY = {
@@ -105,7 +105,7 @@ export default function AuthForm({ mode }: { mode: "register" | "login" | "verif
       <div className="auth-top">
         <Link className="brand" href="/">
           <span className="brandmark" aria-hidden="true">
-            <HeartHandshake size={18} />
+            <img src="/brand/logo.png" alt="" />
           </span>
           Just Lend It
         </Link>

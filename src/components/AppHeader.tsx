@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, ClipboardList, Compass, HeartHandshake, House, Package, Shield, UserRound } from "lucide-react";
+import { Bell, ClipboardList, Compass, House, Package, Shield, UserRound } from "lucide-react";
 import LogoutButton from "@/app/logout-button";
 import BottomNav from "@/components/BottomNav";
 
@@ -20,7 +20,7 @@ export default function AppHeader({ active, role }: { active?: ActiveKey; role?:
         <div className="header-inner">
           <Link className="brand" href="/dashboard" aria-label="Just Lend It — Beranda">
             <span className="brandmark" aria-hidden="true">
-              <HeartHandshake size={18} />
+              <img src="/brand/logo.png" alt="" />
             </span>
             Just Lend It
           </Link>

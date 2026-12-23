@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, HeartHandshake } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { currentUser } from "@/lib/security";
 import { LEGAL_UPDATED, LEGAL_VERSION } from "@/lib/legal";
 
@@ -25,7 +25,7 @@ export default async function LegalLayout({
         <div className="header-inner">
           <Link className="brand" href="/" aria-label="Just Lend It — Beranda">
             <span className="brandmark" aria-hidden="true">
-              <HeartHandshake size={18} />
+              <img src="/brand/logo.png" alt="" />
             </span>
             Just Lend It
           </Link>

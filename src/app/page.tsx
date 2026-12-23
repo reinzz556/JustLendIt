@@ -3,7 +3,6 @@ import {
   ArrowRight,
   ClipboardCheck,
   HandHeart,
-  HeartHandshake,
   History,
   MailCheck,
   MapPin,
@@ -45,7 +44,7 @@ export default async function Home() {
         <div className="header-inner" style={{ padding: 0 }}>
           <Link className="brand" href="/" aria-label="Just Lend It — Beranda">
             <span className="brandmark" aria-hidden="true">
-              <HeartHandshake size={18} />
+              <img src="/brand/logo.png" alt="" />
             </span>
             Just Lend It
           </Link>

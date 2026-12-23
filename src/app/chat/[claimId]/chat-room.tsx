@@ -12,6 +12,7 @@ import {
   Video,
 } from "lucide-react";
 import StatusBadge from "@/components/StatusBadge";
+import MapLinks from "@/components/MapLinks";
 import type { ChatMessageDto } from "@/lib/chat";
 
 type MeetingState = {
@@ -512,14 +513,7 @@ export default function ChatRoom({
                   : `Diusulkan oleh ${meeting.proposedByName || "pihak lain"}.`}
               </span>
               {meeting.latitude != null && meeting.longitude != null && (
-                <a
-                  className="link"
-                  href={`https://www.openstreetmap.org/?mlat=${meeting.latitude}&mlon=${meeting.longitude}#map=17/${meeting.latitude}/${meeting.longitude}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Buka lokasi di peta →
-                </a>
+                <MapLinks latitude={meeting.latitude} longitude={meeting.longitude} label="titik kumpul" />
               )}
             </div>
           )}

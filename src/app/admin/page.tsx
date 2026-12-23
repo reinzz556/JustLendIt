@@ -7,16 +7,13 @@ import DisputeAction from "@/app/admin/dispute-action";
 import AppHeader from "@/components/AppHeader";
 import StatusBadge from "@/components/StatusBadge";
 import EmptyState from "@/components/EmptyState";
+import MapLinks from "@/components/MapLinks";
 
 const RESOLUTION_LABELS: Record<string, string> = {
   CONTINUE: "Transaksi dilanjutkan",
   FORCE_RETURN: "Barang dipaksa dikembalikan",
   CANCEL: "Transaksi dibatalkan",
 };
-
-function mapUrl(lat: number, lon: number) {
-  return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=17/${lat}/${lon}`;
-}
 
 function fmtDateTime(d: Date | null) {
   return d
@@ -234,30 +231,22 @@ export default async function Admin() {
                           {t.borrowerLastLatitude!.toFixed(5)}, {t.borrowerLastLongitude!.toFixed(5)}
                         </strong>
                         <span className="small">Dibagikan {fmtDateTime(t.borrowerLastLocationAt)}</span>
-                        <a
-                          className="link"
-                          href={mapUrl(t.borrowerLastLatitude!, t.borrowerLastLongitude!)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Buka lokasi di peta →
-                        </a>
+                        <MapLinks
+                          latitude={t.borrowerLastLatitude!}
+                          longitude={t.borrowerLastLongitude!}
+                          label="posisi terakhir peminjam"
+                        />
                       </>
                     ) : (
                       <span>Peminjam belum membagikan lokasi terbaru.</span>
                     )}
                     {profileLat != null && profileLon != null && (
-                      <span className="small">
-                        Lokasi perkiraan profil:{" "}
-                        <a
-                          className="link"
-                          href={mapUrl(profileLat, profileLon)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {profileLat.toFixed(4)}, {profileLon.toFixed(4)} (buka peta)
-                        </a>
-                      </span>
+                      <>
+                        <span className="small">
+                          Lokasi perkiraan profil: {profileLat.toFixed(4)}, {profileLon.toFixed(4)}
+                        </span>
+                        <MapLinks latitude={profileLat} longitude={profileLon} label="profil peminjam" />
+                      </>
                     )}
                   </div>
 
@@ -267,14 +256,11 @@ export default async function Admin() {
                       <strong>{claim.meetingPlace}</strong>
                       {claim.meetingNote && <span>{claim.meetingNote}</span>}
                       {claim.meetingLatitude != null && claim.meetingLongitude != null && (
-                        <a
-                          className="link"
-                          href={mapUrl(claim.meetingLatitude, claim.meetingLongitude)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Buka titik kumpul di peta →
-                        </a>
+                        <MapLinks
+                          latitude={claim.meetingLatitude}
+                          longitude={claim.meetingLongitude}
+                          label="titik kumpul"
+                        />
                       )}
                     </div>
                   )}

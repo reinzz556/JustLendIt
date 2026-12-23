@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { MapPin } from "lucide-react";
+import MapLinks from "@/components/MapLinks";
 
 export default function LocationShare({
   transactionId,
@@ -78,14 +79,7 @@ export default function LocationShare({
                 })
               : "-"}
           </span>
-          <a
-            className="link"
-            href={`https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=17/${latitude}/${longitude}`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Buka lokasi saya di peta →
-          </a>
+          <MapLinks latitude={latitude} longitude={longitude} label="lokasi saya" />
         </>
       ) : (
         <span>Belum ada lokasi yang dibagikan.</span>

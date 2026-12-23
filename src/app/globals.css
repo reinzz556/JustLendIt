@@ -1594,6 +1594,14 @@ img { max-width: 100%; display: block; }
 }
 .dispute-loc { border-color: color-mix(in srgb, var(--cyan) 40%, var(--line)); }
 
+/* Google Maps actions */
+.map-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.map-actions .map-btn { flex: 1 1 auto; min-height: 40px; padding: 8px 14px; font-size: 13px; }
+@media (max-width: 520px) {
+  .map-actions { display: grid; grid-template-columns: 1fr; }
+  .map-actions .map-btn { width: 100%; }
+}
+
 /* Chat */
 .chat-shell { max-width: 960px; }
 .chat-back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px; }

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { LocateFixed, Save, Trash2 } from "lucide-react";
+import MapLinks from "@/components/MapLinks";
 
 export type LocationInitial = {
   latitude: number | null;
@@ -191,6 +192,7 @@ export default function LocationCard({ initial }: { initial: LocationInitial }) 
           <span className="mono">
             {hasCoords ? `${data.latitude!.toFixed(6)}, ${data.longitude!.toFixed(6)}` : "Belum tersimpan"}
           </span>
+          {hasCoords && <MapLinks latitude={data.latitude!} longitude={data.longitude!} label="lokasi tersimpan" />}
         </div>
         <div>
           <span className="location-label">Alamat rinci (privat)</span>

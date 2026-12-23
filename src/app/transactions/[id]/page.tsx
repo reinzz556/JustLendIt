@@ -8,6 +8,7 @@ import LocationShare from "@/app/transactions/[id]/location-share";
 import AppHeader from "@/components/AppHeader";
 import StatusBadge from "@/components/StatusBadge";
 import StatusTimeline from "@/components/StatusTimeline";
+import MapLinks from "@/components/MapLinks";
 
 const EVENT_LABELS: Record<string, string> = {
   HANDOVER_CONFIRM: "Konfirmasi serah terima",
@@ -117,14 +118,11 @@ export default async function TransactionDetail({ params }: { params: Promise<{ 
                       {claim.meetingStatus === "AGREED" ? "Titik kumpul disepakati." : "Menunggu persetujuan titik kumpul."}
                     </span>
                     {claim.meetingLatitude != null && claim.meetingLongitude != null && (
-                      <a
-                        className="link"
-                        href={`https://www.openstreetmap.org/?mlat=${claim.meetingLatitude}&mlon=${claim.meetingLongitude}#map=17/${claim.meetingLatitude}/${claim.meetingLongitude}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Buka lokasi di peta →
-                      </a>
+                      <MapLinks
+                        latitude={claim.meetingLatitude}
+                        longitude={claim.meetingLongitude}
+                        label="titik kumpul"
+                      />
                     )}
                   </div>
                 ) : (

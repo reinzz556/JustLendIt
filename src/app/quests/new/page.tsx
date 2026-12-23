@@ -1,0 +1,2 @@
+import {redirect} from "next/navigation";import Link from "next/link";import {currentUser} from "@/lib/security";import {QuestForm} from "@/app/quest-form";
+export default async function NewQuest(){if(!await currentUser())redirect("/login");return <main className="authwrap"><section className="authcard"><Link className="link" href="/quests">← Quest</Link><h1>Buat Quest</h1><p className="sub">Minta bantuan tetangga untuk barang yang kamu butuhkan.</p><QuestForm/></section></main>}

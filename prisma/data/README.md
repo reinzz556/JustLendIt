@@ -1,0 +1,1 @@
+`justlendit.repo.db` is a clean SQLite database generated from the checked-in Prisma migrations for repository setup. It contains no user accounts, sessions, OTP records, or production data. The active runtime database is intentionally ignored by Git because it contains private account/session data.

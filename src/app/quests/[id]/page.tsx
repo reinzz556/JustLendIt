@@ -1,0 +1,2 @@
+import{redirect,notFound}from"next/navigation";import Link from"next/link";import{currentUser}from"@/lib/security";import{db}from"@/lib/db";import QuestDetail from"@/app/quests/[id]/quest-detail";
+export default async function QuestPage({params}:{params:Promise<{id:string}>}){if(!await currentUser())redirect("/login");const{id}=await params;if(!await db.quest.findUnique({where:{id},select:{id:true}}))notFound();return <main className="shell"><header className="topbar"><Link className="brand" href="/quests">‹ &nbsp;Quest</Link></header><QuestDetail id={id}/></main>}

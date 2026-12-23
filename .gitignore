@@ -1,0 +1,25 @@
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# Generated/build output
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+
+# Runtime files and private production data
+logs/*
+storage/**
+backups/
+.backup-test/
+prisma/data/justlendit.db*
+prisma/data/*.repo.db-journal
+prisma/data/*.repo.db-wal
+prisma/data/*.repo.db-shm
+
+# OS/editor noise
+.DS_Store
+*.swp

@@ -1,0 +1,370 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+}
+
+enum ItemStatus {
+  AVAILABLE
+  RESERVED
+  BORROWED
+  UNAVAILABLE
+  ARCHIVED
+}
+
+enum QuestStatus {
+  OPEN
+  CLAIMED
+  IN_PROGRESS
+  RETURN_PENDING
+  AWAITING_APPROVAL
+  ACCEPTED
+  MEETING_SCHEDULED
+  BORROWED
+  RETURN_REQUESTED
+  COMPLETED
+  REJECTED
+  CANCELLED
+  EXPIRED
+  DISPUTED
+}
+
+enum TransactionStatus {
+  ACCEPTED
+  MEETING_SCHEDULED
+  BORROWED
+  RETURN_REQUESTED
+  COMPLETED
+  DISPUTED
+  CANCELLED
+}
+
+enum RiskLevel {
+  NORMAL
+  WATCH
+  ELEVATED
+  CRITICAL
+}
+
+model User {
+  id              String         @id @default(cuid())
+  email           String         @unique
+  username        String         @unique
+  passwordHash    String
+  emailVerifiedAt DateTime?
+  status          UserStatus     @default(PENDING)
+  role            String         @default("USER")
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  profile         Profile?
+  items           Item[]
+  quests          Quest[]
+  notifications   Notification[]
+  sessions        Session[]
+  blockedBy       BlockedUser[]  @relation("BlockedTarget")
+  blocking        BlockedUser[]  @relation("BlockingUser")
+
+  @@index([status, createdAt])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId, expiresAt])
+}
+
+model Profile {
+  userId              String   @id
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName            String
+  avatar              String?
+  bio                 String?
+  approximateLocation String?
+  privateLocation     String?
+  trustScore          Float    @default(0)
+  trustSample         Int      @default(0)
+  helpfulPoints       Int      @default(0)
+  communityBond       Int      @default(0)
+  lenderScore         Int      @default(0)
+  publicLocation      String?
+  locationLatitude    Float?
+  locationLongitude   Float?
+  searchRadiusKm      Int      @default(5)
+  showActivity        Boolean  @default(true)
+  createdAt           DateTime @default(now())
+}
+
+model OtpVerification {
+  id         String    @id @default(cuid())
+  email      String
+  otpHash    String
+  purpose    String    @default("VERIFY_EMAIL")
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([email, purpose, createdAt])
+}
+
+model RateLimit {
+  id              String   @id @default(cuid())
+  key             String
+  action          String
+  count           Int      @default(1)
+  windowStartedAt DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([key, action])
+  @@index([action, windowStartedAt])
+}
+
+model Item {
+  id           String        @id @default(cuid())
+  ownerId      String
+  owner        User          @relation(fields: [ownerId], references: [id])
+  name         String
+  category     String
+  description  String
+  condition    String
+  availability Boolean       @default(true)
+  status       ItemStatus    @default(AVAILABLE)
+  imagePath    String?
+  latitude     Float
+  longitude    Float
+  radiusKm     Float         @default(5)
+  minDays      Int           @default(1)
+  maxDays      Int           @default(14)
+  terms        String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  claims       QuestClaim[]
+  transactions Transaction[]
+  images       ItemImage[]
+
+  @@index([category, status])
+  @@index([ownerId, status])
+}
+
+model Quest {
+  id          String       @id @default(cuid())
+  requesterId String
+  requester   User         @relation(fields: [requesterId], references: [id])
+  itemName    String
+  title       String?
+  category    String
+  description String
+  reason      String
+  startDate   DateTime
+  returnDate  DateTime
+  latitude    Float
+  longitude   Float
+  radiusKm    Float
+  status      QuestStatus  @default(OPEN)
+  expiresAt   DateTime
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  claim       QuestClaim?
+  transaction Transaction?
+
+  @@index([status, category, createdAt])
+}
+
+model QuestClaim {
+  id         String    @id @default(cuid())
+  questId    String    @unique
+  quest      Quest     @relation(fields: [questId], references: [id])
+  itemId     String
+  item       Item      @relation(fields: [itemId], references: [id])
+  lenderId   String
+  status     String    @default("PENDING")
+  claimedAt  DateTime  @default(now())
+  approvedAt DateTime?
+
+  @@index([lenderId, status])
+}
+
+model Transaction {
+  id                 String             @id @default(cuid())
+  questId            String             @unique
+  quest              Quest              @relation(fields: [questId], references: [id])
+  itemId             String
+  item               Item               @relation(fields: [itemId], references: [id])
+  borrowerId         String
+  lenderId           String
+  startDate          DateTime
+  expectedReturnDate DateTime
+  actualReturnDate   DateTime?
+  status             TransactionStatus  @default(ACCEPTED)
+  createdAt          DateTime           @default(now())
+  completedAt        DateTime?
+  events             TransactionEvent[]
+  ledger             TrustLedger[]
+  reviews            Review[]
+  disputes           Dispute[]
+
+  @@index([borrowerId, status])
+  @@index([lenderId, status])
+}
+
+model TransactionEvent {
+  id            String      @id @default(cuid())
+  transactionId String
+  transaction   Transaction @relation(fields: [transactionId], references: [id])
+  actorId       String
+  eventType     String
+  metadata      String?
+  createdAt     DateTime    @default(now())
+
+  @@unique([transactionId, actorId, eventType])
+  @@index([transactionId, createdAt])
+}
+
+model TrustLedger {
+  id            String      @id @default(cuid())
+  userId        String
+  transactionId String
+  transaction   Transaction @relation(fields: [transactionId], references: [id])
+  pointType     String
+  amount        Int
+  reason        String
+  actorId       String      @default("system")
+  createdAt     DateTime    @default(now())
+
+  @@unique([userId, transactionId, pointType])
+}
+
+model Review {
+  id             String      @id @default(cuid())
+  transactionId  String
+  transaction    Transaction @relation(fields: [transactionId], references: [id])
+  reviewerId     String
+  reviewedUserId String
+  rating         Int
+  comment        String?
+  createdAt      DateTime    @default(now())
+
+  @@unique([transactionId, reviewerId])
+}
+
+model Notification {
+  id         String                 @id @default(cuid())
+  userId     String
+  user       User                   @relation(fields: [userId], references: [id])
+  title      String
+  message    String
+  type       String
+  readAt     DateTime?
+  createdAt  DateTime               @default(now())
+  deliveries NotificationDelivery[]
+
+  @@index([userId, readAt, createdAt])
+}
+
+model ItemImage {
+  id        String   @id @default(cuid())
+  itemId    String
+  item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  path      String   @unique
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([itemId, position])
+}
+
+model InternalRiskFlag {
+  id                  String    @id @default(cuid())
+  userId              String
+  flagType            String
+  level               RiskLevel @default(WATCH)
+  reason              String
+  sourceTransactionId String?
+  active              Boolean   @default(true)
+  reviewedAt          DateTime?
+  createdAt           DateTime  @default(now())
+
+  @@index([userId, active, level])
+}
+
+model NotificationDelivery {
+  id             String       @id @default(cuid())
+  notificationId String
+  notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  channel        String
+  status         String       @default("PENDING")
+  attempts       Int          @default(0)
+  sentAt         DateTime?
+  createdAt      DateTime     @default(now())
+
+  @@unique([notificationId, channel])
+  @@index([status, createdAt])
+}
+
+model BlockedUser {
+  id        String   @id @default(cuid())
+  blockerId String
+  blocker   User     @relation("BlockingUser", fields: [blockerId], references: [id], onDelete: Cascade)
+  blockedId String
+  blocked   User     @relation("BlockedTarget", fields: [blockedId], references: [id], onDelete: Cascade)
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@unique([blockerId, blockedId])
+  @@index([blockedId])
+}
+
+model Dispute {
+  id            String      @id @default(cuid())
+  transactionId String
+  transaction   Transaction @relation(fields: [transactionId], references: [id])
+  openedById    String
+  reason        String
+  description   String
+  status        String      @default("OPEN")
+  resolution    String?
+  resolvedById  String?
+  resolvedAt    DateTime?
+  createdAt     DateTime    @default(now())
+
+  @@index([status, createdAt])
+}
+
+model Report {
+  id          String   @id @default(cuid())
+  reporterId  String
+  targetType  String
+  targetId    String
+  reason      String
+  description String
+  status      String   @default("OPEN")
+  createdAt   DateTime @default(now())
+
+  @@index([status, createdAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  adminId    String
+  action     String
+  reason     String
+  targetType String
+  targetId   String
+  changes    String
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+}

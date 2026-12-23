@@ -1,0 +1,2 @@
+import {redirect} from "next/navigation";import Link from "next/link";import {currentUser} from "@/lib/security";import {ItemForm} from "@/app/quest-form";
+export default async function NewItem(){if(!await currentUser())redirect("/login");return <main className="authwrap"><section className="authcard"><Link className="link" href="/items">← Barang saya</Link><h1>Tambah barang</h1><p className="sub">Ceritakan barang yang siap dipinjamkan.</p><ItemForm/></section></main>}

@@ -1,0 +1,2 @@
+import {redirect} from "next/navigation";import Link from "next/link";import {currentUser} from "@/lib/security";import QuestList from "@/app/quests/quest-list";
+export default async function Quests(){if(!await currentUser())redirect("/login");return <main className="shell"><header className="topbar"><Link className="brand" href="/dashboard">‹ &nbsp;just lend it</Link><Link className="btn" href="/quests/new">+ Buat Quest</Link></header><QuestList/></main>}

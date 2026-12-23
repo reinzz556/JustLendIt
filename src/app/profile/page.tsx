@@ -1,0 +1,2 @@
+import{redirect}from"next/navigation";import Link from"next/link";import{currentUser}from"@/lib/security";import ProfileForm from"@/app/profile/profile-form";
+export default async function Profile(){if(!await currentUser())redirect("/login");return <main className="authwrap"><section className="authcard"><Link className="link" href="/dashboard">← Dashboard</Link><h1>Profil & privasi</h1><p className="sub">Kamu mengatur informasi yang dibagikan ke komunitas.</p><ProfileForm/></section></main>}

@@ -8,6 +8,7 @@ import Radar from "@/components/Radar";
 import QuestCard from "@/components/QuestCard";
 import ScoreMeter from "@/components/ScoreMeter";
 import EmptyState from "@/components/EmptyState";
+import LocationCard from "@/app/dashboard/location-card";
 
 export default async function Dashboard() {
   const user = await currentUser();
@@ -100,6 +101,20 @@ export default async function Dashboard() {
             </div>
           </div>
         </section>
+
+        <LocationCard
+          initial={{
+            latitude: profile?.locationLatitude ?? null,
+            longitude: profile?.locationLongitude ?? null,
+            publicLocation: profile?.publicLocation ?? null,
+            addressLine: profile?.addressLine ?? null,
+            village: profile?.village ?? null,
+            district: profile?.district ?? null,
+            city: profile?.city ?? null,
+            province: profile?.province ?? null,
+            postalCode: profile?.postalCode ?? null,
+          }}
+        />
 
         <div className="sectionhead">
           <h2>Quest yang baru dibuka</h2>

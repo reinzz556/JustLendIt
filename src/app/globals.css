@@ -809,6 +809,40 @@ img { max-width: 100%; display: block; }
 .stat-tile .value span { font-size: 12px; color: var(--muted); font-weight: 400; }
 .stat-tile .label { font-size: 12px; color: var(--muted); }
 
+/* Dashboard location */
+.location-card {
+  display: grid;
+  gap: 18px;
+  margin-top: 20px;
+}
+.location-card .page-head { margin: 0; align-items: flex-start; }
+.location-card h2 { font-size: 20px; margin-bottom: 4px; }
+.location-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 12px;
+}
+.location-summary > div {
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  border-radius: var(--radius-control);
+  padding: 12px;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.location-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.location-card .form-section { padding: 16px; }
+.location-card .form-section legend { padding: 0 6px; }
+
 /* Quest cards and lists */
 .quest-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
 .questcard {

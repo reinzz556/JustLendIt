@@ -103,6 +103,12 @@ model Profile {
   communityBond       Int      @default(0)
   lenderScore         Int      @default(0)
   publicLocation      String?
+  addressLine         String?
+  village             String?
+  district            String?
+  city                String?
+  province            String?
+  postalCode          String?
   locationLatitude    Float?
   locationLongitude   Float?
   searchRadiusKm      Int      @default(5)

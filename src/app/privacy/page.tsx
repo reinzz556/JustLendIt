@@ -56,6 +56,10 @@ export default function PrivacyPage() {
             Koordinat lokasi perkiraan (latitude dan longitude) bila kamu memberikan izin lokasi di browser, serta radius
             pencarian default.
           </li>
+          <li>
+            Alamat rinci bersifat privat yang kamu isi sendiri untuk konfirmasi lokasi: nama jalan dan nomor rumah,
+            kelurahan/desa, kecamatan, kota/kabupaten, provinsi, dan kode pos.
+          </li>
           <li>Preferensi menampilkan aktivitas aman di profil.</li>
           <li>Skor kepercayaan komunitas, jumlah sampel penilaian, poin Peminjam Handal, dan poin Peminjamkan Handal.</li>
         </ul>
@@ -149,7 +153,14 @@ export default function PrivacyPage() {
           </li>
           <li>
             Koordinat yang disimpan adalah perkiraan dari browser, bukan verifikasi alamat atau lokasi persetujuan. Kamu
-            dapat menghapus koordinat lokasi privat melalui tombol <strong>Hapus lokasi privat</strong> di halaman profil.
+            dapat melihat kembali koordinat dan alamat rinci yang tersimpan di dashboard, mengoreksinya, atau menghapusnya
+            melalui tombol <strong>Hapus lokasi privat</strong> di halaman profil maupun dashboard.
+          </li>
+          <li>
+            Alamat rinci (nama jalan dan nomor rumah, kelurahan/desa, kecamatan, kota/kabupaten, provinsi, kode pos) hanya
+            dapat dilihat oleh pemilik akun yang bersangkutan dan pengelola yang memiliki akses ke database. Alamat rinci
+            tidak ditampilkan di profil publik atau dikirim ke pengguna lain; profil publik hanya menampilkan kolom
+            wilayah yang ditampilkan yang kamu isi sendiri.
           </li>
           <li>
             Koordinat privat tidak dikirim ke pengguna lain dan tidak ditampilkan di profil publik. Pengguna lain hanya

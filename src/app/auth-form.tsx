@@ -191,13 +191,37 @@ export default function AuthForm({ mode }: { mode: "register" | "login" | "verif
             )}
             {mode === "register" && (
               <label className="check">
-                <input required type="checkbox" name="terms" /> Saya setuju dengan Ketentuan Layanan dan Kebijakan Privasi.
+                <input required type="checkbox" name="terms" />
+                <span>
+                  Saya telah membaca dan menyetujui{" "}
+                  <Link href="/terms" target="_blank" rel="noopener noreferrer">
+                    Syarat dan Ketentuan
+                  </Link>{" "}
+                  serta{" "}
+                  <Link href="/privacy" target="_blank" rel="noopener noreferrer">
+                    Kebijakan Privasi
+                  </Link>{" "}
+                  Just Lend It.
+                </span>
               </label>
             )}
             {mode === "login" && (
               <label className="check">
                 <input type="checkbox" name="remember" /> Ingat saya
               </label>
+            )}
+            {mode === "login" && (
+              <p className="helper">
+                Dengan masuk, kamu menyetujui{" "}
+                <Link className="link" href="/terms">
+                  Syarat dan Ketentuan
+                </Link>{" "}
+                dan{" "}
+                <Link className="link" href="/privacy">
+                  Kebijakan Privasi
+                </Link>
+                .
+              </p>
             )}
             {error && (
               <div className="formerror" role="alert" aria-live="assertive">
@@ -249,7 +273,17 @@ export default function AuthForm({ mode }: { mode: "register" | "login" | "verif
         </aside>
       </div>
 
-      <div className="auth-foot">Just Lend It · justlendit.ryuu-dev.my.id</div>
+      <div className="auth-foot">
+        <span>Just Lend It · justlendit.ryuu-dev.my.id</span>
+        <br />
+        <Link className="link" href="/terms">
+          Syarat dan Ketentuan
+        </Link>{" "}
+        ·{" "}
+        <Link className="link" href="/privacy">
+          Kebijakan Privasi
+        </Link>
+      </div>
     </main>
   );
 }

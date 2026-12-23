@@ -218,7 +218,15 @@ export default async function Home() {
           ·{" "}
           <a className="link" href="#aman">
             Berbagi dengan aman
-          </a>
+          </a>{" "}
+          ·{" "}
+          <Link className="link" href="/terms">
+            Syarat dan Ketentuan
+          </Link>{" "}
+          ·{" "}
+          <Link className="link" href="/privacy">
+            Kebijakan Privasi
+          </Link>
         </span>
       </footer>
     </div>

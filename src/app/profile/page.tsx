@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { currentUser } from "@/lib/security";
 import ProfileForm from "@/app/profile/profile-form";
 import AppHeader from "@/components/AppHeader";
@@ -18,6 +19,22 @@ export default async function Profile() {
           </div>
         </div>
         <ProfileForm />
+        <section className="card section" aria-labelledby="legal-title">
+          <div className="card-head">
+            <h2 className="card-title" id="legal-title">
+              Dokumen legal
+            </h2>
+          </div>
+          <p className="sub">Baca ketentuan penggunaan dan kebijakan privasi yang berlaku untuk akunmu.</p>
+          <div className="toolbar" style={{ marginTop: 12 }}>
+            <Link className="btn secondary" href="/terms">
+              Syarat dan Ketentuan
+            </Link>
+            <Link className="btn secondary" href="/privacy">
+              Kebijakan Privasi
+            </Link>
+          </div>
+        </section>
       </main>
     </>
   );

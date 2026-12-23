@@ -4,7 +4,7 @@ import CategoryChip from "@/components/CategoryChip";
 
 export type QuestCardData = {
   id: string;
-  title: string;
+  title: string | null;
   itemName: string;
   category: string;
   distanceKm?: number | null;
@@ -32,9 +32,9 @@ export default function QuestCard({ quest }: { quest: QuestCardData }) {
             <MapPin size={12} aria-hidden="true" />
             sekitar {quest.distanceKm} km
           </span>
-        ) : (
+        ) : quest.requester ? (
           <span className="dist">Quest saya</span>
-        )}
+        ) : null}
       </div>
       <h3>{quest.title || quest.itemName}</h3>
       <div className="meta">

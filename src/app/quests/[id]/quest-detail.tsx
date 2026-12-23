@@ -1,3 +1,250 @@
-"use client";import{useEffect,useState}from"react";import Link from"next/link";
-type D={quest:{id:string;title:string;itemName:string;category:string;description:string;reason:string;startDate:string;returnDate:string;status:string;distanceKm:number|null;requester:{username:string;displayName:string;trustScore:number;trustSample:number};claim?:{lenderId:string;item:{id:string;name:string};status:string};transactionId?:string;isRequester:boolean;isLender:boolean}};
-export default function QuestDetail({id}:{id:string}){const[d,setD]=useState<D>();const[items,setI]=useState<{id:string;name:string}[]>([]);const[sel,setS]=useState("");const[msg,setM]=useState("");const[busy,setB]=useState(false);async function load(){const r=await fetch(`/api/quests/${id}`),j=await r.json();if(r.ok){setD(j);if(!j.quest.isRequester&&!j.quest.claim){const ir=await fetch("/api/items"),ij=await ir.json();setI((ij.items||[]).filter((x:{status:string})=>x.status==="AVAILABLE"));}}else setM(j.error)}useEffect(()=>{load()},[id]);async function act(path:string,body?:unknown){setB(true);setM("");try{const r=await fetch(path,{method:"POST",headers:{"content-type":"application/json"},...(body?{body:JSON.stringify(body)}:{})}),j=await r.json();if(!r.ok)throw Error(j.error);await load();setM("Berhasil diperbarui.")}catch(e){setM(e instanceof Error?e.message:"Aksi gagal.")}finally{setB(false)}}if(!d)return <section className="card">{msg||"Memuat Quest…"}</section>;const q=d.quest;return <section className="card"><div className="eyebrow">{q.category} · {q.distanceKm!==null?`sekitar ${q.distanceKm} km`:"Quest saya"}</div><h1>{q.title}</h1><p className="sub">Oleh <Link href={`/profile/${q.requester.username}`} className="link">{q.requester.displayName}</Link> · {q.requester.trustSample?`Kepercayaan ${Math.round(q.requester.trustScore)}/100`:"Anggota baru"}</p><p>{q.description}</p><p><b>Alasan:</b> {q.reason}</p><p className="small">{new Date(q.startDate).toLocaleDateString("id-ID")} sampai {new Date(q.returnDate).toLocaleDateString("id-ID")} · Status: {q.status}</p>{q.claim&&<p className="small">Tawaran barang: {q.claim.item.name} · {q.claim.status}</p>}<div className="toolbar">{!q.isRequester&&!q.claim&&q.status==="OPEN"&&<><select value={sel} onChange={e=>setS(e.target.value)}><option value="">Pilih barang tersedia</option>{items.map(i=><option key={i.id} value={i.id}>{i.name}</option>)}</select><button className="btn" disabled={busy||!sel} onClick={()=>act(`/api/quests/${id}/claim`,{itemId:sel})}>Ambil Quest</button></>}{q.isRequester&&q.claim?.status==="PENDING"&&<><button className="btn" disabled={busy} onClick={()=>act(`/api/quests/${id}/decision`,{decision:"ACCEPT"})}>Terima tawaran</button><button className="btn secondary" disabled={busy} onClick={()=>act(`/api/quests/${id}/decision`,{decision:"REJECT"})}>Tolak</button></>}{q.isRequester&&["OPEN","CLAIMED"].includes(q.status)&&<button className="btn danger" disabled={busy} onClick={()=>{if(confirm("Batalkan Quest ini?"))act(`/api/quests/${id}`)}}>Batalkan Quest</button>}{q.transactionId&&<Link className="btn secondary" href={`/transactions/${q.transactionId}`}>Buka transaksi</Link>}</div>{msg&&<p className="small" role="status">{msg}</p>}</section>}
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { CalendarDays, MapPin, UserRound } from "lucide-react";
+import CategoryChip from "@/components/CategoryChip";
+import StatusBadge from "@/components/StatusBadge";
+import StatusTimeline from "@/components/StatusTimeline";
+import Skeleton from "@/components/Skeleton";
+
+type D = {
+  quest: {
+    id: string;
+    title: string;
+    itemName: string;
+    category: string;
+    description: string;
+    reason: string;
+    startDate: string;
+    returnDate: string;
+    status: string;
+    distanceKm: number | null;
+    requester: { username: string; displayName: string; trustScore: number; trustSample: number };
+    claim?: { lenderId: string; item: { id: string; name: string }; status: string };
+    transactionId?: string;
+    isRequester: boolean;
+    isLender: boolean;
+  };
+};
+
+function formatDate(value: string) {
+  return new Date(value).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+}
+
+export default function QuestDetail({ id }: { id: string }) {
+  const [d, setD] = useState<D>();
+  const [items, setItems] = useState<{ id: string; name: string }[]>([]);
+  const [sel, setSel] = useState("");
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function load() {
+    const r = await fetch(`/api/quests/${id}`);
+    const j = await r.json();
+    if (r.ok) {
+      setD(j);
+      if (!j.quest.isRequester && !j.quest.claim) {
+        const ir = await fetch("/api/items");
+        const ij = await ir.json();
+        setItems((ij.items || []).filter((x: { status: string }) => x.status === "AVAILABLE"));
+      }
+    } else setMsg(j.error);
+  }
+
+  useEffect(() => {
+    load();
+  }, [id]);
+
+  async function act(path: string, body?: unknown) {
+    setBusy(true);
+    setMsg("");
+    try {
+      const r = await fetch(path, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        ...(body ? { body: JSON.stringify(body) } : {}),
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error);
+      await load();
+      setMsg("Berhasil diperbarui.");
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Aksi gagal.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!d) {
+    return (
+      <section className="card" aria-busy="true">
+        {msg ? (
+          <p className="formerror" role="alert">
+            {msg}
+          </p>
+        ) : (
+          <>
+            <span className="sr-only">Memuat Quest…</span>
+            <Skeleton count={4} />
+          </>
+        )}
+      </section>
+    );
+  }
+
+  const q = d.quest;
+  const canClaim = !q.isRequester && !q.claim && q.status === "OPEN";
+  const canDecide = q.isRequester && q.claim?.status === "PENDING";
+  const canCancel = q.isRequester && ["OPEN", "CLAIMED"].includes(q.status);
+  const hasActions = canClaim || canDecide || canCancel || Boolean(q.transactionId);
+
+  return (
+    <div className="detail-grid">
+      <div className="stack-lg" style={{ minWidth: 0 }}>
+        <section className="card detail-card">
+          <div className="detail-meta">
+            <CategoryChip category={q.category} />
+            <StatusBadge status={q.status} kind="quest" />
+            {q.distanceKm !== null ? (
+              <span className="dist">
+                <MapPin size={12} aria-hidden="true" />
+                sekitar {q.distanceKm} km
+              </span>
+            ) : (
+              <span className="dist">Quest saya</span>
+            )}
+          </div>
+          <h1>{q.title}</h1>
+          <p className="sub">
+            Oleh{" "}
+            <Link href={`/profile/${q.requester.username}`} className="link">
+              {q.requester.displayName}
+            </Link>{" "}
+            ·{" "}
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+              <UserRound size={13} aria-hidden="true" />
+              {q.requester.trustSample
+                ? `Kepercayaan ${Math.round(q.requester.trustScore)}/100`
+                : "Anggota baru · data belum cukup"}
+            </span>
+          </p>
+          <p className="detail-desc">{q.description}</p>
+          <div className="reason-box">
+            <span className="label">Alasan meminjam</span>
+            <span>{q.reason}</span>
+          </div>
+          <p className="small mono" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <CalendarDays size={14} aria-hidden="true" />
+            {formatDate(q.startDate)} sampai {formatDate(q.returnDate)}
+          </p>
+          {q.claim && (
+            <div className="confirm-box" style={{ gridTemplateColumns: "1fr" }}>
+              <span className="label">Tawaran barang</span>
+              <span style={{ fontWeight: 600 }}>{q.claim.item.name}</span>
+              <StatusBadge status={q.claim.status} kind="claim" />
+            </div>
+          )}
+        </section>
+
+        <section className="card detail-card">
+          <h2 className="card-title">Tahap Quest</h2>
+          <StatusTimeline status={q.status} kind="quest" />
+        </section>
+      </div>
+
+      <aside className="detail-side">
+        {hasActions ? (
+          <div className="action-panel">
+            <h2>Aksi</h2>
+            {canClaim && (
+              <>
+                <p className="small">Pilih salah satu barang tersedia milikmu untuk ditawarkan.</p>
+                {items.length ? (
+                  <>
+                    <label className="select-inline">
+                      <span className="small">Barang tersedia</span>
+                      <select value={sel} onChange={(e) => setSel(e.target.value)}>
+                        <option value="">Pilih barang tersedia</option>
+                        {items.map((i) => (
+                          <option key={i.id} value={i.id}>
+                            {i.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <button
+                      className="btn block"
+                      disabled={busy || !sel}
+                      onClick={() => act(`/api/quests/${id}/claim`, { itemId: sel })}
+                    >
+                      {busy ? "Memproses…" : "Ambil Quest"}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <p className="small">Belum ada barang tersedia di akunmu.</p>
+                    <Link className="btn secondary block" href="/items/new">
+                      Tambah barang
+                    </Link>
+                  </>
+                )}
+              </>
+            )}
+            {canDecide && (
+              <>
+                <p className="small">Tinjau tawaran barang, lalu terima atau tolak.</p>
+                <button
+                  className="btn block"
+                  disabled={busy}
+                  onClick={() => act(`/api/quests/${id}/decision`, { decision: "ACCEPT" })}
+                >
+                  Terima tawaran
+                </button>
+                <button
+                  className="btn secondary block"
+                  disabled={busy}
+                  onClick={() => act(`/api/quests/${id}/decision`, { decision: "REJECT" })}
+                >
+                  Tolak
+                </button>
+              </>
+            )}
+            {q.transactionId && (
+              <Link className="btn block" href={`/transactions/${q.transactionId}`}>
+                Buka transaksi
+              </Link>
+            )}
+            {msg && (
+              <p className="formsuccess" role="status">
+                {msg}
+              </p>
+            )}
+          </div>
+        ) : null}
+
+        {canCancel && (
+          <div className="action-panel danger-zone">
+            <h2>Batalkan Quest</h2>
+            <p className="small">Quest yang dibatalkan tidak bisa dikembalikan. Tawaran barang yang menunggu akan dilepas.</p>
+            <button
+              className="btn coral block"
+              disabled={busy}
+              onClick={() => {
+                if (confirm("Batalkan Quest ini?")) act(`/api/quests/${id}`);
+              }}
+            >
+              Batalkan Quest
+            </button>
+            {!hasActions && msg && (
+              <p className="small" role="status">
+                {msg}
+              </p>
+            )}
+          </div>
+        )}
+
+      </aside>
+    </div>
+  );
+}

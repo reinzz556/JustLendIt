@@ -22,12 +22,18 @@ export default function QuestRow({ quest }: { quest: QuestRowData }) {
           {quest.claim && <span>Tawaran: {quest.claim.item.name}</span>}
           <span className="mono">
             Kembali{" "}
-            {quest.returnDate.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
+            {quest.returnDate.toLocaleDateString("id-ID", {
+              day: "numeric",
+              month: "short",
+              year: "numeric",
+            })}
           </span>
         </div>
       </div>
       <div className="tx-side">
-        {quest.claim?.status === "PENDING" && <span className="badge badge-amber">Perlu ditinjau</span>}
+        {quest.claim?.status === "PENDING" && (
+          <span className="badge badge-amber">Perlu ditinjau</span>
+        )}
         <StatusBadge status={quest.status} kind="quest" />
         <ArrowRight size={16} aria-hidden="true" />
       </div>

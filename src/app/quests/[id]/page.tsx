@@ -6,16 +6,30 @@ import { db } from "@/lib/db";
 import QuestDetail from "@/app/quests/[id]/quest-detail";
 import AppHeader from "@/components/AppHeader";
 
-export default async function QuestPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function QuestPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const user = await currentUser();
   if (!user) redirect("/login");
   const { id } = await params;
-  if (!(await db.quest.findUnique({ where: { id }, select: { id: true } }))) notFound();
+  if (!(await db.quest.findUnique({ where: { id }, select: { id: true } })))
+    notFound();
   return (
     <>
       <AppHeader active="quests" role={user.role} />
       <main className="shell">
-        <Link className="link" href="/quests" style={{ display: "inline-flex", alignItems: "center", gap: 6, marginBottom: 12 }}>
+        <Link
+          className="link"
+          href="/quests"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 6,
+            marginBottom: 12,
+          }}
+        >
           <ArrowLeft size={15} aria-hidden="true" />
           Semua Quest
         </Link>

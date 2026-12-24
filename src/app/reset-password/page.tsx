@@ -1,1 +1,4 @@
-import AuthForm from "@/app/auth-form"; export default function Page(){return <AuthForm mode="reset"/>}
+import AuthForm from "@/app/auth-form";
+export default function Page() {
+  return <AuthForm mode="reset" />;
+}

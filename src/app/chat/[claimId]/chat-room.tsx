@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
 import Link from "next/link";
 import {
   CheckCircle2,
@@ -34,8 +40,21 @@ type ClaimInfo = {
   isRequester: boolean;
   transactionId: string | null;
   transactionStatus: string | null;
-  item: { id: string; name: string; category: string; condition: string; description: string };
-  quest: { id: string; title: string; itemName: string; status: string; startDate: string; returnDate: string };
+  item: {
+    id: string;
+    name: string;
+    category: string;
+    condition: string;
+    description: string;
+  };
+  quest: {
+    id: string;
+    title: string;
+    itemName: string;
+    status: string;
+    startDate: string;
+    returnDate: string;
+  };
 };
 
 const OPEN_STATUSES = ["PENDING", "ACCEPTED"];
@@ -49,7 +68,10 @@ const QUICK_REASONS = [
 ];
 
 function formatTime(iso: string) {
-  return new Date(iso).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+  return new Date(iso).toLocaleTimeString("id-ID", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 function formatDuration(ms: number) {
@@ -117,13 +139,19 @@ export default function ChatRoom({
     let cancelled = false;
     const load = async () => {
       try {
-        const r = await fetch(`/api/chat/${claim.id}/messages`, { cache: "no-store" });
+        const r = await fetch(`/api/chat/${claim.id}/messages`, {
+          cache: "no-store",
+        });
         if (!r.ok) return;
         const j = await r.json();
         if (cancelled || !Array.isArray(j.messages)) return;
         setMessages((prev) => {
           const next: ChatMessageDto[] = j.messages;
-          if (next.length === prev.length && next[next.length - 1]?.id === prev[prev.length - 1]?.id) return prev;
+          if (
+            next.length === prev.length &&
+            next[next.length - 1]?.id === prev[prev.length - 1]?.id
+          )
+            return prev;
           if (next.length < prev.length) return prev;
           return next;
         });
@@ -170,7 +198,9 @@ export default function ChatRoom({
       });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || "Pesan gagal dikirim.");
-      setMessages((prev) => (prev.some((m) => m.id === j.message.id) ? prev : [...prev, j.message]));
+      setMessages((prev) =>
+        prev.some((m) => m.id === j.message.id) ? prev : [...prev, j.message],
+      );
       setText("");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Pesan gagal dikirim.");
@@ -179,7 +209,11 @@ export default function ChatRoom({
     }
   }
 
-  async function upload(file: File, kind: "IMAGE" | "AUDIO" | "VIDEO" | "DOCUMENT", durationMs?: number) {
+  async function upload(
+    file: File,
+    kind: "IMAGE" | "AUDIO" | "VIDEO" | "DOCUMENT",
+    durationMs?: number,
+  ) {
     if (uploading) return;
     setUploading(true);
     setError("");
@@ -188,10 +222,15 @@ export default function ChatRoom({
       fd.set("kind", kind);
       fd.set("file", file);
       if (durationMs) fd.set("durationMs", String(Math.round(durationMs)));
-      const r = await fetch(`/api/chat/${claim.id}/messages`, { method: "POST", body: fd });
+      const r = await fetch(`/api/chat/${claim.id}/messages`, {
+        method: "POST",
+        body: fd,
+      });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || "Berkas gagal dikirim.");
-      setMessages((prev) => (prev.some((m) => m.id === j.message.id) ? prev : [...prev, j.message]));
+      setMessages((prev) =>
+        prev.some((m) => m.id === j.message.id) ? prev : [...prev, j.message],
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Berkas gagal dikirim.");
     } finally {
@@ -199,13 +238,19 @@ export default function ChatRoom({
     }
   }
 
-  function pickFile(e: ChangeEvent<HTMLInputElement>, kind: "IMAGE" | "VIDEO" | "DOCUMENT") {
+  function pickFile(
+    e: ChangeEvent<HTMLInputElement>,
+    kind: "IMAGE" | "VIDEO" | "DOCUMENT",
+  ) {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
     if (file.size > LIMITS[kind] * 1024 * 1024) {
-      const label = kind === "IMAGE" ? "Gambar" : kind === "VIDEO" ? "Video" : "Dokumen";
-      setError(`Ukuran ${label.toLowerCase()} melebihi batas ${LIMITS[kind]} MB.`);
+      const label =
+        kind === "IMAGE" ? "Gambar" : kind === "VIDEO" ? "Video" : "Dokumen";
+      setError(
+        `Ukuran ${label.toLowerCase()} melebihi batas ${LIMITS[kind]} MB.`,
+      );
       return;
     }
     void upload(file, kind);
@@ -214,15 +259,25 @@ export default function ChatRoom({
   async function startRecording() {
     if (recording || uploading) return;
     setError("");
-    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+    if (
+      !navigator.mediaDevices?.getUserMedia ||
+      typeof MediaRecorder === "undefined"
+    ) {
       setError("Browser ini belum mendukung rekaman suara.");
       return;
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+      const candidates = [
+        "audio/webm;codecs=opus",
+        "audio/webm",
+        "audio/mp4",
+        "audio/ogg;codecs=opus",
+      ];
       const mimeType = candidates.find((t) => MediaRecorder.isTypeSupported(t));
-      const rec = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+      const rec = mimeType
+        ? new MediaRecorder(stream, { mimeType })
+        : new MediaRecorder(stream);
       chunksRef.current = [];
       cancelledRef.current = false;
       streamRef.current = stream;
@@ -253,8 +308,16 @@ export default function ChatRoom({
           setError("Rekaman kosong. Coba lagi.");
           return;
         }
-        const ext = type.includes("mp4") ? "m4a" : type.includes("ogg") ? "ogg" : "webm";
-        void upload(new File([blob], `voice-${Date.now()}.${ext}`, { type }), "AUDIO", elapsed);
+        const ext = type.includes("mp4")
+          ? "m4a"
+          : type.includes("ogg")
+            ? "ogg"
+            : "webm";
+        void upload(
+          new File([blob], `voice-${Date.now()}.${ext}`, { type }),
+          "AUDIO",
+          elapsed,
+        );
       };
       rec.start();
       setRecording(true);
@@ -283,8 +346,18 @@ export default function ChatRoom({
       setError("Tulis alasan penolakan minimal 5 karakter.");
       return;
     }
-    if (decision === "ACCEPT" && !confirm("Setujui tawaran barang ini? Transaksi akan dibuat.")) return;
-    if (decision === "REJECT" && !confirm("Tolak tawaran ini? Quest akan kembali muncul sebagai Quest publik.")) return;
+    if (
+      decision === "ACCEPT" &&
+      !confirm("Setujui tawaran barang ini? Transaksi akan dibuat.")
+    )
+      return;
+    if (
+      decision === "REJECT" &&
+      !confirm(
+        "Tolak tawaran ini? Quest akan kembali muncul sebagai Quest publik.",
+      )
+    )
+      return;
     setDecisionBusy(true);
     setError("");
     try {
@@ -297,7 +370,9 @@ export default function ChatRoom({
       if (!r.ok) throw new Error(j.error || "Keputusan gagal disimpan.");
       window.location.reload();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Keputusan gagal disimpan.");
+      setError(
+        err instanceof Error ? err.message : "Keputusan gagal disimpan.",
+      );
       setDecisionBusy(false);
     }
   }
@@ -340,7 +415,9 @@ export default function ChatRoom({
       }));
       setShowMeetingForm(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Titik kumpul gagal disimpan.");
+      setError(
+        err instanceof Error ? err.message : "Titik kumpul gagal disimpan.",
+      );
     } finally {
       setMeetingBusy(false);
     }
@@ -358,9 +435,15 @@ export default function ChatRoom({
       });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || "Titik kumpul gagal disetujui.");
-      setMeeting((prev) => ({ ...prev, status: "AGREED", agreedAt: new Date().toISOString() }));
+      setMeeting((prev) => ({
+        ...prev,
+        status: "AGREED",
+        agreedAt: new Date().toISOString(),
+      }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Titik kumpul gagal disetujui.");
+      setError(
+        err instanceof Error ? err.message : "Titik kumpul gagal disetujui.",
+      );
     } finally {
       setMeetingBusy(false);
     }
@@ -375,7 +458,11 @@ export default function ChatRoom({
     setError("");
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setMeetingForm((f) => ({ ...f, latitude: pos.coords.latitude, longitude: pos.coords.longitude }));
+        setMeetingForm((f) => ({
+          ...f,
+          latitude: pos.coords.latitude,
+          longitude: pos.coords.longitude,
+        }));
         setLocating(false);
       },
       () => {
@@ -407,8 +494,8 @@ export default function ChatRoom({
             (claim.isRequester ? (
               <div className="chat-offer-actions">
                 <p className="small">
-                  Periksa kecocokan barang lewat chat. Setujui jika sesuai, atau tolak dengan alasan agar Quest kembali
-                  terbuka untuk umum.
+                  Periksa kecocokan barang lewat chat. Setujui jika sesuai, atau
+                  tolak dengan alasan agar Quest kembali terbuka untuk umum.
                 </p>
                 <div className="chat-action-buttons">
                   <button
@@ -451,38 +538,68 @@ export default function ChatRoom({
                         required
                       />
                     </label>
-                    <div className="chat-reason-chips" role="group" aria-label="Alasan cepat">
+                    <div
+                      className="chat-reason-chips"
+                      role="group"
+                      aria-label="Alasan cepat"
+                    >
                       {QUICK_REASONS.map((r) => (
-                        <button key={r} type="button" className="chipbtn" onClick={() => setRejectReason(r)}>
+                        <button
+                          key={r}
+                          type="button"
+                          className="chipbtn"
+                          onClick={() => setRejectReason(r)}
+                        >
                           {r}
                         </button>
                       ))}
                     </div>
-                    <p className="small">Setelah ditolak, Quest kembali muncul di daftar Quest publik.</p>
-                    <button type="submit" className="btn coral block" disabled={decisionBusy}>
+                    <p className="small">
+                      Setelah ditolak, Quest kembali muncul di daftar Quest
+                      publik.
+                    </p>
+                    <button
+                      type="submit"
+                      className="btn coral block"
+                      disabled={decisionBusy}
+                    >
                       {decisionBusy ? "Memproses…" : "Kirim penolakan"}
                     </button>
                   </form>
                 )}
               </div>
             ) : (
-              <p className="small">Menunggu jawaban peminta. Diskusikan barang dan tentukan titik kumpul di chat.</p>
+              <p className="small">
+                Menunggu jawaban peminta. Diskusikan barang dan tentukan titik
+                kumpul di chat.
+              </p>
             ))}
           {claim.status === "REJECTED" && (
             <div className="chat-rejected" role="status">
               <strong>Tawaran ditolak.</strong>
-              {claim.rejectionReason ? <span>Alasan: {claim.rejectionReason}</span> : null}
-              <span className="small">Quest sudah kembali muncul di daftar Quest publik.</span>
+              {claim.rejectionReason ? (
+                <span>Alasan: {claim.rejectionReason}</span>
+              ) : null}
+              <span className="small">
+                Quest sudah kembali muncul di daftar Quest publik.
+              </span>
             </div>
           )}
           {claim.status === "ACCEPTED" && claim.transactionId && (
             <div className="chat-action-buttons">
-              <Link className="btn secondary" href={`/transactions/${claim.transactionId}`}>
+              <Link
+                className="btn secondary"
+                href={`/transactions/${claim.transactionId}`}
+              >
                 Buka transaksi
               </Link>
             </div>
           )}
-          {claim.status === "RELEASED" && <p className="small">Tawaran ini dilepas karena Quest dibatalkan.</p>}
+          {claim.status === "RELEASED" && (
+            <p className="small">
+              Tawaran ini dilepas karena Quest dibatalkan.
+            </p>
+          )}
         </section>
 
         <section className="chat-card chat-meeting" aria-label="Titik kumpul">
@@ -501,7 +618,10 @@ export default function ChatRoom({
             ) : null}
           </div>
           {meeting.status === "NONE" && (
-            <p className="small">Belum ada titik kumpul. Usulkan tempat atau patokan yang aman dan mudah dijangkau.</p>
+            <p className="small">
+              Belum ada titik kumpul. Usulkan tempat atau patokan yang aman dan
+              mudah dijangkau.
+            </p>
           )}
           {meeting.status !== "NONE" && meeting.place && (
             <div className="meeting-box">
@@ -513,25 +633,41 @@ export default function ChatRoom({
                   : `Diusulkan oleh ${meeting.proposedByName || "pihak lain"}.`}
               </span>
               {meeting.latitude != null && meeting.longitude != null && (
-                <MapLinks latitude={meeting.latitude} longitude={meeting.longitude} label="titik kumpul" />
+                <MapLinks
+                  latitude={meeting.latitude}
+                  longitude={meeting.longitude}
+                  label="titik kumpul"
+                />
               )}
             </div>
           )}
-          {isOpen && meeting.status === "PROPOSED" && meeting.proposedById !== currentUserId && (
-            <button type="button" className="btn block" disabled={meetingBusy} onClick={() => void agreeMeeting()}>
-              {meetingBusy ? "Memproses…" : "Setujui titik kumpul"}
-            </button>
-          )}
+          {isOpen &&
+            meeting.status === "PROPOSED" &&
+            meeting.proposedById !== currentUserId && (
+              <button
+                type="button"
+                className="btn block"
+                disabled={meetingBusy}
+                onClick={() => void agreeMeeting()}
+              >
+                {meetingBusy ? "Memproses…" : "Setujui titik kumpul"}
+              </button>
+            )}
           {isOpen && meeting.status !== "AGREED" && (
             <>
               {showMeetingForm || meeting.status === "NONE" ? (
-                <form className="chat-meeting-form" onSubmit={(e) => void submitMeeting(e)}>
+                <form
+                  className="chat-meeting-form"
+                  onSubmit={(e) => void submitMeeting(e)}
+                >
                   <label className="select-inline">
                     <span className="small">Tempat atau patokan</span>
                     <input
                       className="input"
                       value={meetingForm.place}
-                      onChange={(e) => setMeetingForm((f) => ({ ...f, place: e.target.value }))}
+                      onChange={(e) =>
+                        setMeetingForm((f) => ({ ...f, place: e.target.value }))
+                      }
                       placeholder="Contoh: Pos ronda RW 05, dekat masjid"
                       minLength={3}
                       maxLength={160}
@@ -543,35 +679,60 @@ export default function ChatRoom({
                     <input
                       className="input"
                       value={meetingForm.note}
-                      onChange={(e) => setMeetingForm((f) => ({ ...f, note: e.target.value }))}
+                      onChange={(e) =>
+                        setMeetingForm((f) => ({ ...f, note: e.target.value }))
+                      }
                       placeholder="Jam, ciri tempat, atau patokan tambahan"
                       maxLength={300}
                     />
                   </label>
                   <div className="chat-meeting-loc">
-                    <button type="button" className="btn secondary" disabled={locating} onClick={useMyLocation}>
+                    <button
+                      type="button"
+                      className="btn secondary"
+                      disabled={locating}
+                      onClick={useMyLocation}
+                    >
                       <MapPin size={15} aria-hidden="true" />
                       {locating ? "Mengambil lokasi…" : "Pakai lokasi saya"}
                     </button>
-                    {meetingForm.latitude != null && meetingForm.longitude != null && (
-                      <button
-                        type="button"
-                        className="textbutton"
-                        onClick={() => setMeetingForm((f) => ({ ...f, latitude: null, longitude: null }))}
-                      >
-                        Hapus koordinat
-                      </button>
-                    )}
+                    {meetingForm.latitude != null &&
+                      meetingForm.longitude != null && (
+                        <button
+                          type="button"
+                          className="textbutton"
+                          onClick={() =>
+                            setMeetingForm((f) => ({
+                              ...f,
+                              latitude: null,
+                              longitude: null,
+                            }))
+                          }
+                        >
+                          Hapus koordinat
+                        </button>
+                      )}
                   </div>
-                  {meetingForm.latitude != null && meetingForm.longitude != null && (
-                    <p className="small">Koordinat lokasi dilampirkan pada usulan ini.</p>
-                  )}
+                  {meetingForm.latitude != null &&
+                    meetingForm.longitude != null && (
+                      <p className="small">
+                        Koordinat lokasi dilampirkan pada usulan ini.
+                      </p>
+                    )}
                   <div className="chat-action-buttons">
-                    <button type="submit" className="btn" disabled={meetingBusy}>
+                    <button
+                      type="submit"
+                      className="btn"
+                      disabled={meetingBusy}
+                    >
                       {meetingBusy ? "Menyimpan…" : "Usulkan titik kumpul"}
                     </button>
                     {meeting.status === "PROPOSED" && (
-                      <button type="button" className="btn ghost" onClick={() => setShowMeetingForm(false)}>
+                      <button
+                        type="button"
+                        className="btn ghost"
+                        onClick={() => setShowMeetingForm(false)}
+                      >
                         Batal
                       </button>
                     )}
@@ -591,7 +752,9 @@ export default function ChatRoom({
                     setShowMeetingForm(true);
                   }}
                 >
-                  {meeting.proposedById === currentUserId ? "Ubah usulan" : "Usulkan tempat lain"}
+                  {meeting.proposedById === currentUserId
+                    ? "Ubah usulan"
+                    : "Usulkan tempat lain"}
                 </button>
               )}
             </>
@@ -605,9 +768,17 @@ export default function ChatRoom({
         </p>
       )}
 
-      <div className="chat-messages" ref={scrollRef} role="log" aria-live="polite" aria-label="Riwayat pesan">
+      <div
+        className="chat-messages"
+        ref={scrollRef}
+        role="log"
+        aria-live="polite"
+        aria-label="Riwayat pesan"
+      >
         {messages.length === 0 && (
-          <p className="chat-empty">Belum ada pesan. Mulai diskusi barang dan titik kumpul di sini.</p>
+          <p className="chat-empty">
+            Belum ada pesan. Mulai diskusi barang dan titik kumpul di sini.
+          </p>
         )}
         {messages.map((m) =>
           m.kind === "SYSTEM" ? (
@@ -616,9 +787,14 @@ export default function ChatRoom({
               <time dateTime={m.createdAt}>{formatTime(m.createdAt)}</time>
             </div>
           ) : (
-            <div className={`chat-row ${m.isMine ? "mine" : "other"}`} key={m.id}>
+            <div
+              className={`chat-row ${m.isMine ? "mine" : "other"}`}
+              key={m.id}
+            >
               <div className="chat-bubble">
-                {m.kind === "TEXT" && m.body && <p className="chat-text">{m.body}</p>}
+                {m.kind === "TEXT" && m.body && (
+                  <p className="chat-text">{m.body}</p>
+                )}
                 {m.kind === "IMAGE" && m.fileUrl && (
                   <a
                     href={m.fileUrl}
@@ -655,15 +831,27 @@ export default function ChatRoom({
                       src={m.fileUrl}
                       aria-label={`Pesan suara ${m.durationMs ? formatDuration(m.durationMs) : ""}`}
                     />
-                    {m.durationMs ? <span className="small mono">{formatDuration(m.durationMs)}</span> : null}
+                    {m.durationMs ? (
+                      <span className="small mono">
+                        {formatDuration(m.durationMs)}
+                      </span>
+                    ) : null}
                   </div>
                 )}
                 {m.kind === "DOCUMENT" && m.fileUrl && (
-                  <a className="chat-doc" href={m.fileUrl} download={m.fileName || undefined}>
+                  <a
+                    className="chat-doc"
+                    href={m.fileUrl}
+                    download={m.fileName || undefined}
+                  >
                     <FileText size={20} aria-hidden="true" />
                     <span className="chat-doc-info">
                       <strong>{m.fileName || "Dokumen"}</strong>
-                      {m.fileSize ? <span className="small mono">{formatSize(m.fileSize)}</span> : null}
+                      {m.fileSize ? (
+                        <span className="small mono">
+                          {formatSize(m.fileSize)}
+                        </span>
+                      ) : null}
                     </span>
                   </a>
                 )}
@@ -685,17 +873,30 @@ export default function ChatRoom({
               Merekam… {formatDuration(elapsedMs)}
             </span>
             <div className="chat-rec-actions">
-              <button type="button" className="btn coral" onClick={() => stopRecording(false)}>
+              <button
+                type="button"
+                className="btn coral"
+                onClick={() => stopRecording(false)}
+              >
                 Batal
               </button>
-              <button type="button" className="btn" onClick={() => stopRecording(true)} disabled={uploading}>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => stopRecording(true)}
+                disabled={uploading}
+              >
                 Berhenti &amp; kirim
               </button>
             </div>
           </div>
         ) : (
           <form className="chat-composer" onSubmit={sendText}>
-            <div className="chat-tools" role="group" aria-label="Lampirkan berkas">
+            <div
+              className="chat-tools"
+              role="group"
+              aria-label="Lampirkan berkas"
+            >
               <button
                 type="button"
                 className="iconbtn chat-tool"
@@ -794,13 +995,16 @@ export default function ChatRoom({
               ) : (
                 <Send size={17} aria-hidden="true" />
               )}
-              <span className="chat-send-text">{uploading ? "Mengunggah…" : "Kirim"}</span>
+              <span className="chat-send-text">
+                {uploading ? "Mengunggah…" : "Kirim"}
+              </span>
             </button>
           </form>
         )
       ) : (
         <div className="chat-closed" role="status">
-          Obrolan ini sudah ditutup karena tawaran selesai. Riwayat pesan tetap bisa dibaca.
+          Obrolan ini sudah ditutup karena tawaran selesai. Riwayat pesan tetap
+          bisa dibaca.
         </div>
       )}
     </div>

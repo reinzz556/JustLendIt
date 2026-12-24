@@ -24,13 +24,28 @@ export default function ReportAction({ id }: { id: string }) {
   }
   return (
     <div className="toolbar">
-      <button type="button" className="btn secondary" disabled={busy} onClick={() => update("REVIEWING")}>
+      <button
+        type="button"
+        className="btn secondary"
+        disabled={busy}
+        onClick={() => update("REVIEWING")}
+      >
         Tinjau
       </button>
-      <button type="button" className="btn" disabled={busy} onClick={() => update("RESOLVED")}>
+      <button
+        type="button"
+        className="btn"
+        disabled={busy}
+        onClick={() => update("RESOLVED")}
+      >
         Selesai
       </button>
-      <button type="button" className="btn coral" disabled={busy} onClick={() => update("DISMISSED")}>
+      <button
+        type="button"
+        className="btn coral"
+        disabled={busy}
+        onClick={() => update("DISMISSED")}
+      >
         Tutup
       </button>
     </div>

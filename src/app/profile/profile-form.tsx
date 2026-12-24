@@ -68,16 +68,26 @@ export default function ProfileForm() {
           const r = await fetch("/api/profile", {
             method: "PATCH",
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
+            body: JSON.stringify({
+              latitude: pos.coords.latitude,
+              longitude: pos.coords.longitude,
+            }),
           });
           const j = await r.json().catch(() => null);
-          setN(r.ok ? "Lokasi perkiraan tersimpan secara privat." : j?.error || "Lokasi gagal disimpan.");
+          setN(
+            r.ok
+              ? "Lokasi perkiraan tersimpan secara privat."
+              : j?.error || "Lokasi gagal disimpan.",
+          );
         } catch {
           setN("Lokasi gagal disimpan. Periksa koneksi lalu coba lagi.");
         }
       },
-      () => setN("Izin lokasi tidak diberikan. Kamu tetap bisa mengisi wilayah manual."),
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+      () =>
+        setN(
+          "Izin lokasi tidak diberikan. Kamu tetap bisa mengisi wilayah manual.",
+        ),
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
     );
   }
 
@@ -107,7 +117,14 @@ export default function ProfileForm() {
         <div className="form-grid">
           <label>
             Nama tampilan
-            <input name="fullName" defaultValue={p.fullName} required minLength={2} maxLength={100} autoComplete="name" />
+            <input
+              name="fullName"
+              defaultValue={p.fullName}
+              required
+              minLength={2}
+              maxLength={100}
+              autoComplete="name"
+            />
           </label>
           <label>
             Username
@@ -124,21 +141,32 @@ export default function ProfileForm() {
           Bio singkat
           <textarea name="bio" defaultValue={p.bio || ""} maxLength={280} />
         </label>
-        <p className="helper">Nama, username, bio, dan wilayah yang ditampilkan bisa dilihat anggota komunitas lain.</p>
+        <p className="helper">
+          Nama, username, bio, dan wilayah yang ditampilkan bisa dilihat anggota
+          komunitas lain.
+        </p>
       </fieldset>
 
       <fieldset className="form-section">
         <legend>Privasi</legend>
         <label className="check">
-          <input type="checkbox" name="showActivity" defaultChecked={p.showActivity} /> Tampilkan aktivitas aman di profil
+          <input
+            type="checkbox"
+            name="showActivity"
+            defaultChecked={p.showActivity}
+          />{" "}
+          Tampilkan aktivitas aman di profil
         </label>
         <div className="reason-box">
-          <span className="label" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+          <span
+            className="label"
+            style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+          >
             <ShieldCheck size={14} aria-hidden="true" /> Catatan privasi
           </span>
           <span className="small">
-            Koordinat hanya dipakai untuk pencarian radius dan tidak dikirim ke profil publik. Lokasi browser bukan verifikasi
-            alamat.
+            Koordinat hanya dipakai untuk pencarian radius dan tidak dikirim ke
+            profil publik. Lokasi browser bukan verifikasi alamat.
           </span>
         </div>
       </fieldset>
@@ -173,7 +201,10 @@ export default function ProfileForm() {
             Hapus lokasi privat
           </button>
         </div>
-        <p className="helper">Mengizinkan lokasi hanya menyimpan koordinat perkiraan untuk menghitung jarak Quest.</p>
+        <p className="helper">
+          Mengizinkan lokasi hanya menyimpan koordinat perkiraan untuk
+          menghitung jarak Quest.
+        </p>
       </fieldset>
 
       {notice && (

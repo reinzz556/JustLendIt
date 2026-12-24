@@ -1,5 +1,5 @@
-# Transaction flow
+# Alur transaksi
 
-Quest owner creates an OPEN Quest. A lender selects an owned AVAILABLE item and claims through a conditional Quest update inside a SQLite transaction; only one claim can win. Owner accepts or rejects. Accept creates one transaction. Each party confirms handover; the second confirmation changes transaction to BORROWED. Borrower requests return; lender confirms actual return and completes it. A party can open a dispute before completion. Status events are recorded with actor and timestamp.
+Pemilik Quest membuat Quest berstatus OPEN. Pemilik barang memilih barang AVAILABLE miliknya dan melakukan klaim lewat pembaruan Quest bersyarat di dalam transaksi SQLite; hanya satu klaim yang bisa menang. Pemilik menerima atau menolak. Penerimaan membuat satu transaksi. Setiap pihak mengonfirmasi serah terima; konfirmasi kedua mengubah transaksi menjadi BORROWED. Peminjam mengajukan pengembalian; pemilik barang mengonfirmasi pengembalian sebenarnya dan menyelesaikannya. Salah satu pihak dapat membuka permasalahan sebelum penyelesaian. Kejadian status dicatat dengan pelaku dan cap waktu.
 
-No payment or deposit is required. Meeting location and private messaging are not implemented. Current lifecycle has not yet received automated concurrency/integration coverage.
+Tidak ada pembayaran atau deposit yang diwajibkan. Lokasi pertemuan dan pesan pribadi belum diimplementasikan. Siklus hidup saat ini belum memiliki cakupan otomatis untuk konkurensi/integrasi.

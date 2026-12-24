@@ -12,7 +12,10 @@ export default function SiteFooter() {
             </span>
             Just Lend It
           </Link>
-          <p>Platform komunitas untuk saling meminjamkan barang di sekitar. Borrow Nearby. Share Freely.</p>
+          <p>
+            Platform komunitas untuk saling meminjamkan barang di sekitar.
+            Borrow Nearby. Share Freely.
+          </p>
         </div>
 
         <nav className="sitefooter-col" aria-label="Navigasi jelajahi">
@@ -54,7 +57,9 @@ export default function SiteFooter() {
       </div>
       <div className="sitefooter-bottom">
         <span>© Just Lend It · Borrow Nearby. Share Freely.</span>
-        <span>Dibuat untuk komunitas berbagi barang di lingkungan sekitar.</span>
+        <span>
+          Dibuat untuk komunitas berbagi barang di lingkungan sekitar.
+        </span>
       </div>
     </footer>
   );

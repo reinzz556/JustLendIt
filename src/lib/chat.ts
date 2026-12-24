@@ -57,7 +57,11 @@ export async function loadParticipantClaim(claimId: string, userId: string) {
   const lender = isRequester
     ? await db.user.findUnique({
         where: { id: claim.lenderId },
-        select: { id: true, username: true, profile: { select: { fullName: true } } },
+        select: {
+          id: true,
+          username: true,
+          profile: { select: { fullName: true } },
+        },
       })
     : null;
   return { claim, isRequester, isLender, lender };

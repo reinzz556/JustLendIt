@@ -40,7 +40,9 @@ export default function QuestCard({ quest }: { quest: QuestCardData }) {
       <div className="meta">
         <span>{quest.itemName}</span>
         {quest.requester && (
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+          <span
+            style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
+          >
             <UserRound size={13} aria-hidden="true" />
             {name} · {trust}
           </span>
@@ -48,7 +50,12 @@ export default function QuestCard({ quest }: { quest: QuestCardData }) {
       </div>
       <div className="foot">
         <span className="mono">
-          Kembali {new Date(quest.returnDate).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
+          Kembali{" "}
+          {new Date(quest.returnDate).toLocaleDateString("id-ID", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          })}
         </span>
         <span className="link">
           Lihat Quest <ArrowRight size={14} aria-hidden="true" />

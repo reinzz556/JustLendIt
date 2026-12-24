@@ -5,7 +5,11 @@ import { db } from "@/lib/db";
 
 const inputSchema = z.object({
   action: z.enum(["CONTINUE", "FORCE_RETURN"]),
-  reason: z.string().trim().min(5, "Tulis alasan keputusan minimal 5 karakter.").max(500),
+  reason: z
+    .string()
+    .trim()
+    .min(5, "Tulis alasan keputusan minimal 5 karakter.")
+    .max(500),
 });
 
 const RESTORE_MAP: Record<string, { quest: string; item: string }> = {
@@ -21,14 +25,20 @@ function resolvePreviousStatus(
   meetingStatus: string | null,
 ) {
   if (stored && RESTORE_MAP[stored]) return stored;
-  if (events.some((e) => e.eventType === "REQUEST_RETURN")) return "RETURN_REQUESTED";
-  const handover = events.filter((e) => e.eventType === "HANDOVER_CONFIRM").length;
+  if (events.some((e) => e.eventType === "REQUEST_RETURN"))
+    return "RETURN_REQUESTED";
+  const handover = events.filter(
+    (e) => e.eventType === "HANDOVER_CONFIRM",
+  ).length;
   if (handover >= 2) return "BORROWED";
   if (meetingStatus === "AGREED") return "MEETING_SCHEDULED";
   return "ACCEPTED";
 }
 
-export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function PATCH(
+  req: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
   const admin = await currentUser();
   if (!admin || admin.role !== "ADMIN") {
     return NextResponse.json({ error: "Tidak diizinkan." }, { status: 403 });
@@ -37,7 +47,11 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const parsed = inputSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json(
-      { error: parsed.error.issues[0]?.message || "Tindakan permasalahan tidak valid." },
+      {
+        error:
+          parsed.error.issues[0]?.message ||
+          "Tindakan permasalahan tidak valid.",
+      },
       { status: 400 },
     );
   }
@@ -72,27 +86,56 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         claim?.meetingStatus ?? null,
       );
       const now = new Date();
-      let transactionStatus: "ACCEPTED" | "MEETING_SCHEDULED" | "BORROWED" | "RETURN_REQUESTED" | "CANCELLED";
-      let questStatus: "ACCEPTED" | "MEETING_SCHEDULED" | "IN_PROGRESS" | "RETURN_PENDING" | "CANCELLED";
+      let transactionStatus:
+        | "ACCEPTED"
+        | "MEETING_SCHEDULED"
+        | "BORROWED"
+        | "RETURN_REQUESTED"
+        | "CANCELLED";
+      let questStatus:
+        | "ACCEPTED"
+        | "MEETING_SCHEDULED"
+        | "IN_PROGRESS"
+        | "RETURN_PENDING"
+        | "CANCELLED";
       let itemStatus: "AVAILABLE" | "RESERVED" | "BORROWED";
       let eventType: string;
       let notification: { title: string; message: string; type: string }[];
 
       if (action === "CONTINUE") {
         const restore = RESTORE_MAP[previousStatus] ?? RESTORE_MAP.ACCEPTED;
-        transactionStatus = previousStatus as "ACCEPTED" | "MEETING_SCHEDULED" | "BORROWED" | "RETURN_REQUESTED";
-        questStatus = restore.quest as "ACCEPTED" | "MEETING_SCHEDULED" | "IN_PROGRESS" | "RETURN_PENDING";
+        transactionStatus = previousStatus as
+          | "ACCEPTED"
+          | "MEETING_SCHEDULED"
+          | "BORROWED"
+          | "RETURN_REQUESTED";
+        questStatus = restore.quest as
+          | "ACCEPTED"
+          | "MEETING_SCHEDULED"
+          | "IN_PROGRESS"
+          | "RETURN_PENDING";
         itemStatus = restore.item as "RESERVED" | "BORROWED";
         eventType = "DISPUTE_CONTINUE";
         const message = `Pengelola mengizinkan transaksi dilanjutkan. Alasan: ${reason}`;
         notification = [
-          { title: "Permasalahan diputuskan", message, type: "DISPUTE_RESOLVED" },
-          { title: "Permasalahan diputuskan", message, type: "DISPUTE_RESOLVED" },
+          {
+            title: "Permasalahan diputuskan",
+            message,
+            type: "DISPUTE_RESOLVED",
+          },
+          {
+            title: "Permasalahan diputuskan",
+            message,
+            type: "DISPUTE_RESOLVED",
+          },
         ];
       } else {
-        const handoverCount = t.events.filter((e) => e.eventType === "HANDOVER_CONFIRM").length;
+        const handoverCount = t.events.filter(
+          (e) => e.eventType === "HANDOVER_CONFIRM",
+        ).length;
         const borrowedPhase =
-          ["BORROWED", "RETURN_REQUESTED"].includes(previousStatus) || handoverCount >= 2;
+          ["BORROWED", "RETURN_REQUESTED"].includes(previousStatus) ||
+          handoverCount >= 2;
         if (borrowedPhase) {
           transactionStatus = "RETURN_REQUESTED";
           questStatus = "RETURN_PENDING";
@@ -129,7 +172,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
           ];
         }
         if (transactionStatus === "CANCELLED" && claim) {
-          await tx.questClaim.update({ where: { id: claim.id }, data: { status: "RELEASED" } });
+          await tx.questClaim.update({
+            where: { id: claim.id },
+            data: { status: "RELEASED" },
+          });
         }
       }
 
@@ -168,7 +214,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         where: { id },
         data: {
           status: "RESOLVED",
-          resolutionAction: transactionStatus === "CANCELLED" ? "CANCEL" : action,
+          resolutionAction:
+            transactionStatus === "CANCELLED" ? "CANCEL" : action,
           resolution: reason,
           resolvedById: admin.id,
           resolvedAt: now,
@@ -176,8 +223,16 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       });
       await tx.notification.createMany({
         data: [
-          { userId: t.borrowerId, ...notification[0], link: `/transactions/${t.id}` },
-          { userId: t.lenderId, ...notification[1], link: `/transactions/${t.id}` },
+          {
+            userId: t.borrowerId,
+            ...notification[0],
+            link: `/transactions/${t.id}`,
+          },
+          {
+            userId: t.lenderId,
+            ...notification[1],
+            link: `/transactions/${t.id}`,
+          },
         ],
       });
       await tx.auditLog.create({
@@ -188,8 +243,16 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
           targetType: "DISPUTE",
           targetId: id,
           changes: JSON.stringify({
-            before: { disputeStatus: dispute.status, transactionStatus: t.status },
-            after: { disputeStatus: "RESOLVED", transactionStatus, action, previousStatus },
+            before: {
+              disputeStatus: dispute.status,
+              transactionStatus: t.status,
+            },
+            after: {
+              disputeStatus: "RESOLVED",
+              transactionStatus,
+              action,
+              previousStatus,
+            },
           }),
         },
       });
@@ -199,11 +262,20 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     return NextResponse.json({ ok: true, ...result });
   } catch (e) {
     if (e instanceof Error && e.message === "NOT_FOUND") {
-      return NextResponse.json({ error: "Permasalahan tidak ditemukan." }, { status: 404 });
+      return NextResponse.json(
+        { error: "Permasalahan tidak ditemukan." },
+        { status: 404 },
+      );
     }
     if (e instanceof Error && e.message === "CLOSED") {
-      return NextResponse.json({ error: "Permasalahan ini sudah diputuskan." }, { status: 409 });
+      return NextResponse.json(
+        { error: "Permasalahan ini sudah diputuskan." },
+        { status: 409 },
+      );
     }
-    return NextResponse.json({ error: "Keputusan permasalahan gagal disimpan." }, { status: 500 });
+    return NextResponse.json(
+      { error: "Keputusan permasalahan gagal disimpan." },
+      { status: 500 },
+    );
   }
 }

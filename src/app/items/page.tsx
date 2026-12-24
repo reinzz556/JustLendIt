@@ -24,7 +24,9 @@ export default async function Items() {
           <div>
             <span className="eyebrow">Koleksi berbagi</span>
             <h1>Barang saya</h1>
-            <p className="sub">Barang yang siap kamu pinjamkan ke tetangga di sekitar.</p>
+            <p className="sub">
+              Barang yang siap kamu pinjamkan ke tetangga di sekitar.
+            </p>
           </div>
           <Link className="btn" href="/items/new">
             <Plus size={16} aria-hidden="true" />

@@ -14,7 +14,11 @@ export default async function NewItem() {
       <main className="shell" style={{ maxWidth: 820 }}>
         <div className="page-head">
           <div>
-            <Link className="link" href="/items" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <Link
+              className="link"
+              href="/items"
+              style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+            >
               <ArrowLeft size={15} aria-hidden="true" />
               Barang saya
             </Link>

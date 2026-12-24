@@ -8,7 +8,11 @@ import AppHeader from "@/components/AppHeader";
 import CategoryChip from "@/components/CategoryChip";
 import StatusBadge from "@/components/StatusBadge";
 
-export default async function ItemPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ItemPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const u = await currentUser();
   if (!u) redirect("/login");
   const { id } = await params;
@@ -17,7 +21,12 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
     include: {
       images: { orderBy: { position: "asc" } },
       transactions: {
-        select: { id: true, status: true, expectedReturnDate: true, completedAt: true },
+        select: {
+          id: true,
+          status: true,
+          expectedReturnDate: true,
+          completedAt: true,
+        },
         orderBy: { createdAt: "desc" },
         take: 10,
       },
@@ -28,7 +37,16 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
     <>
       <AppHeader active="items" role={u.role} />
       <main className="shell">
-        <Link className="link" href="/items" style={{ display: "inline-flex", alignItems: "center", gap: 6, marginBottom: 12 }}>
+        <Link
+          className="link"
+          href="/items"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 6,
+            marginBottom: 12,
+          }}
+        >
           <ArrowLeft size={15} aria-hidden="true" />
           Barang saya
         </Link>
@@ -38,7 +56,9 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
               <div className="detail-meta">
                 <CategoryChip category={item.category} />
                 <StatusBadge status={item.status} kind="item" />
-                <span className="small mono">Durasi {item.minDays}–{item.maxDays} hari</span>
+                <span className="small mono">
+                  Durasi {item.minDays}–{item.maxDays} hari
+                </span>
               </div>
               <h1>{item.name}</h1>
               <p className="sub">Kondisi: {item.condition}</p>
@@ -90,8 +110,11 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
                       <div style={{ display: "grid", gap: 4 }}>
                         <StatusBadge status={t.status} kind="transaction" />
                         <span className="event-time">
-                          Kembali {t.expectedReturnDate.toLocaleDateString("id-ID")}
-                          {t.completedAt ? ` · selesai ${t.completedAt.toLocaleDateString("id-ID")}` : ""}
+                          Kembali{" "}
+                          {t.expectedReturnDate.toLocaleDateString("id-ID")}
+                          {t.completedAt
+                            ? ` · selesai ${t.completedAt.toLocaleDateString("id-ID")}`
+                            : ""}
                         </span>
                         <Link className="link" href={`/transactions/${t.id}`}>
                           Detail transaksi →

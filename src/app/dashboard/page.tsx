@@ -16,21 +16,58 @@ import LocationCard from "@/app/dashboard/location-card";
 export default async function Dashboard() {
   const user = await currentUser();
   if (!user) redirect("/login");
-  const [items, quests, loans, lends, open, myQuests, myOffers, chats, upcoming, active, lenderUpcoming, lenderActive] =
-    await Promise.all([
+  const [
+    items,
+    quests,
+    loans,
+    lends,
+    open,
+    myQuests,
+    myOffers,
+    chats,
+    upcoming,
+    active,
+    lenderUpcoming,
+    lenderActive,
+  ] = await Promise.all([
     db.item.count({ where: { ownerId: user.id, status: { not: "ARCHIVED" } } }),
     db.quest.count({
-      where: { requesterId: user.id, status: { in: ["OPEN", "CLAIMED", "ACCEPTED", "BORROWED", "RETURN_REQUESTED"] } },
+      where: {
+        requesterId: user.id,
+        status: {
+          in: ["OPEN", "CLAIMED", "ACCEPTED", "BORROWED", "RETURN_REQUESTED"],
+        },
+      },
     }),
     db.transaction.count({
-      where: { borrowerId: user.id, status: { in: ["ACCEPTED", "MEETING_SCHEDULED", "BORROWED", "RETURN_REQUESTED"] } },
+      where: {
+        borrowerId: user.id,
+        status: {
+          in: ["ACCEPTED", "MEETING_SCHEDULED", "BORROWED", "RETURN_REQUESTED"],
+        },
+      },
     }),
     db.transaction.count({
-      where: { lenderId: user.id, status: { in: ["ACCEPTED", "MEETING_SCHEDULED", "BORROWED", "RETURN_REQUESTED"] } },
+      where: {
+        lenderId: user.id,
+        status: {
+          in: ["ACCEPTED", "MEETING_SCHEDULED", "BORROWED", "RETURN_REQUESTED"],
+        },
+      },
     }),
     db.quest.findMany({
-      where: { status: "OPEN", expiresAt: { gt: new Date() }, requesterId: { not: user.id } },
-      select: { id: true, title: true, itemName: true, category: true, returnDate: true },
+      where: {
+        status: "OPEN",
+        expiresAt: { gt: new Date() },
+        requesterId: { not: user.id },
+      },
+      select: {
+        id: true,
+        title: true,
+        itemName: true,
+        category: true,
+        returnDate: true,
+      },
       orderBy: { createdAt: "desc" },
       take: 4,
     }),
@@ -52,7 +89,11 @@ export default async function Dashboard() {
         },
       },
       include: {
-        claims: { orderBy: { claimedAt: "desc" }, take: 1, include: { item: { select: { name: true } } } },
+        claims: {
+          orderBy: { claimedAt: "desc" },
+          take: 1,
+          include: { item: { select: { name: true } } },
+        },
       },
       orderBy: { createdAt: "desc" },
       take: 10,
@@ -60,7 +101,9 @@ export default async function Dashboard() {
     db.questClaim.findMany({
       where: { lenderId: user.id, status: "PENDING" },
       include: {
-        quest: { select: { id: true, title: true, itemName: true, status: true } },
+        quest: {
+          select: { id: true, title: true, itemName: true, status: true },
+        },
         item: { select: { name: true } },
       },
       orderBy: { claimedAt: "desc" },
@@ -78,7 +121,12 @@ export default async function Dashboard() {
             title: true,
             itemName: true,
             requesterId: true,
-            requester: { select: { username: true, profile: { select: { fullName: true } } } },
+            requester: {
+              select: {
+                username: true,
+                profile: { select: { fullName: true } },
+              },
+            },
           },
         },
         item: { select: { name: true } },
@@ -88,38 +136,70 @@ export default async function Dashboard() {
       take: 5,
     }),
     db.transaction.findMany({
-      where: { borrowerId: user.id, status: { in: ["ACCEPTED", "MEETING_SCHEDULED"] } },
-      include: { quest: { select: { title: true, itemName: true } }, item: { select: { name: true } } },
+      where: {
+        borrowerId: user.id,
+        status: { in: ["ACCEPTED", "MEETING_SCHEDULED"] },
+      },
+      include: {
+        quest: { select: { title: true, itemName: true } },
+        item: { select: { name: true } },
+      },
       orderBy: { createdAt: "desc" },
       take: 10,
     }),
     db.transaction.findMany({
-      where: { borrowerId: user.id, status: { in: ["BORROWED", "RETURN_REQUESTED"] } },
-      include: { quest: { select: { title: true, itemName: true } }, item: { select: { name: true } } },
+      where: {
+        borrowerId: user.id,
+        status: { in: ["BORROWED", "RETURN_REQUESTED"] },
+      },
+      include: {
+        quest: { select: { title: true, itemName: true } },
+        item: { select: { name: true } },
+      },
       orderBy: { createdAt: "desc" },
       take: 10,
     }),
     db.transaction.findMany({
-      where: { lenderId: user.id, status: { in: ["ACCEPTED", "MEETING_SCHEDULED"] } },
-      include: { quest: { select: { title: true, itemName: true } }, item: { select: { name: true } } },
+      where: {
+        lenderId: user.id,
+        status: { in: ["ACCEPTED", "MEETING_SCHEDULED"] },
+      },
+      include: {
+        quest: { select: { title: true, itemName: true } },
+        item: { select: { name: true } },
+      },
       orderBy: { createdAt: "desc" },
       take: 10,
     }),
     db.transaction.findMany({
-      where: { lenderId: user.id, status: { in: ["BORROWED", "RETURN_REQUESTED"] } },
-      include: { quest: { select: { title: true, itemName: true } }, item: { select: { name: true } } },
+      where: {
+        lenderId: user.id,
+        status: { in: ["BORROWED", "RETURN_REQUESTED"] },
+      },
+      include: {
+        quest: { select: { title: true, itemName: true } },
+        item: { select: { name: true } },
+      },
       orderBy: { createdAt: "desc" },
       take: 10,
     }),
   ]);
   const profile = user.profile;
   const chatLenderIds = Array.from(
-    new Set(chats.filter((c) => c.quest.requesterId === user.id).map((c) => c.lenderId)),
+    new Set(
+      chats
+        .filter((c) => c.quest.requesterId === user.id)
+        .map((c) => c.lenderId),
+    ),
   );
   const chatLenders = chatLenderIds.length
     ? await db.user.findMany({
         where: { id: { in: chatLenderIds } },
-        select: { id: true, username: true, profile: { select: { fullName: true } } },
+        select: {
+          id: true,
+          username: true,
+          profile: { select: { fullName: true } },
+        },
       })
     : [];
   const chatLenderMap = new Map(chatLenders.map((l) => [l.id, l]));
@@ -152,7 +232,9 @@ export default async function Dashboard() {
             <div style={{ display: "grid", gap: 8 }}>
               <span className="eyebrow">Aktivitas berjalan</span>
               <div className="big">{loans + lends}</div>
-              <p className="sub">Transaksi aktif sebagai peminjam maupun pemilik barang.</p>
+              <p className="sub">
+                Transaksi aktif sebagai peminjam maupun pemilik barang.
+              </p>
               <div className="breakdown">
                 <span>
                   <b>{loans}</b> pinjaman
@@ -177,7 +259,11 @@ export default async function Dashboard() {
                 label="Kepercayaan Komunitas"
                 value={profile?.trustSample ? profile.trustScore : undefined}
                 sample={profile?.trustSample || 0}
-                note={profile?.trustSample ? `${profile.trustSample} transaksi dinilai` : "Belum ada transaksi dinilai."}
+                note={
+                  profile?.trustSample
+                    ? `${profile.trustSample} transaksi dinilai`
+                    : "Belum ada transaksi dinilai."
+                }
               />
             </div>
             <div className="stat-pair">
@@ -235,7 +321,9 @@ export default async function Dashboard() {
                     category: q.category,
                     status: q.status,
                     returnDate: q.returnDate,
-                    claim: c ? { status: c.status, item: { name: c.item.name } } : null,
+                    claim: c
+                      ? { status: c.status, item: { name: c.item.name } }
+                      : null,
                   }}
                 />
               );
@@ -243,7 +331,8 @@ export default async function Dashboard() {
           </div>
         ) : (
           <p className="sub" style={{ marginBottom: 22 }}>
-            Belum ada Quest aktif. Quest yang kamu buat akan muncul di sini dan bisa ditinjau saat ada tawaran barang.
+            Belum ada Quest aktif. Quest yang kamu buat akan muncul di sini dan
+            bisa ditinjau saat ada tawaran barang.
           </p>
         )}
 
@@ -261,7 +350,9 @@ export default async function Dashboard() {
                   <div className="tx-main">
                     <h3>{o.item.name}</h3>
                     <div className="tx-meta">
-                      <span>Untuk Quest: {o.quest.title || o.quest.itemName}</span>
+                      <span>
+                        Untuk Quest: {o.quest.title || o.quest.itemName}
+                      </span>
                       <span>Buka chat untuk diskusi dan titik kumpul</span>
                     </div>
                   </div>
@@ -285,8 +376,11 @@ export default async function Dashboard() {
           <div className="tx-list" style={{ marginBottom: 22 }}>
             {chats.map((c) => {
               const iAmRequester = c.quest.requesterId === user.id;
-              const other = iAmRequester ? chatLenderMap.get(c.lenderId) : c.quest.requester;
-              const otherName = other?.profile?.fullName || other?.username || "Pengguna";
+              const other = iAmRequester
+                ? chatLenderMap.get(c.lenderId)
+                : c.quest.requester;
+              const otherName =
+                other?.profile?.fullName || other?.username || "Pengguna";
               const last = c.messages[0];
               const lastText = !last
                 ? "Belum ada pesan."
@@ -323,7 +417,8 @@ export default async function Dashboard() {
           </div>
         ) : (
           <p className="sub" style={{ marginBottom: 22 }}>
-            Belum ada chat aktif. Chat muncul saat ada tawaran barang untuk Quest-mu atau tawaran barangmu.
+            Belum ada chat aktif. Chat muncul saat ada tawaran barang untuk
+            Quest-mu atau tawaran barangmu.
           </p>
         )}
 
@@ -341,7 +436,8 @@ export default async function Dashboard() {
           </div>
         ) : (
           <p className="sub" style={{ marginBottom: 22 }}>
-            Belum ada barang yang akan di pinjam. Terima tawaran barang dari Quest-mu untuk memulai.
+            Belum ada barang yang akan di pinjam. Terima tawaran barang dari
+            Quest-mu untuk memulai.
           </p>
         )}
 
@@ -373,7 +469,10 @@ export default async function Dashboard() {
             </div>
             <div className="tx-list" style={{ marginBottom: 22 }}>
               {lenderUpcoming.map((t) => (
-                <TransactionRow key={t.id} tx={txRow(t, "Sebagai pemilik barang")} />
+                <TransactionRow
+                  key={t.id}
+                  tx={txRow(t, "Sebagai pemilik barang")}
+                />
               ))}
             </div>
           </>
@@ -389,7 +488,10 @@ export default async function Dashboard() {
             </div>
             <div className="tx-list" style={{ marginBottom: 22 }}>
               {lenderActive.map((t) => (
-                <TransactionRow key={t.id} tx={txRow(t, "Sebagai pemilik barang")} />
+                <TransactionRow
+                  key={t.id}
+                  tx={txRow(t, "Sebagai pemilik barang")}
+                />
               ))}
             </div>
           </>

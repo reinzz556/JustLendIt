@@ -15,23 +15,39 @@ export default async function Transactions() {
   if (!u) redirect("/login");
   const rows = await db.transaction.findMany({
     where: { OR: [{ borrowerId: u.id }, { lenderId: u.id }] },
-    include: { quest: { select: { title: true, itemName: true } }, item: { select: { name: true } } },
+    include: {
+      quest: { select: { title: true, itemName: true } },
+      item: { select: { name: true } },
+    },
     orderBy: { createdAt: "desc" },
     take: 50,
   });
 
-  const upcoming = rows.filter((t) => t.borrowerId === u.id && UPCOMING.includes(t.status));
-  const active = rows.filter((t) => t.borrowerId === u.id && ACTIVE.includes(t.status));
-  const lenderUpcoming = rows.filter((t) => t.lenderId === u.id && UPCOMING.includes(t.status));
-  const lenderActive = rows.filter((t) => t.lenderId === u.id && ACTIVE.includes(t.status));
-  const grouped = new Set([...upcoming, ...active, ...lenderUpcoming, ...lenderActive].map((t) => t.id));
+  const upcoming = rows.filter(
+    (t) => t.borrowerId === u.id && UPCOMING.includes(t.status),
+  );
+  const active = rows.filter(
+    (t) => t.borrowerId === u.id && ACTIVE.includes(t.status),
+  );
+  const lenderUpcoming = rows.filter(
+    (t) => t.lenderId === u.id && UPCOMING.includes(t.status),
+  );
+  const lenderActive = rows.filter(
+    (t) => t.lenderId === u.id && ACTIVE.includes(t.status),
+  );
+  const grouped = new Set(
+    [...upcoming, ...active, ...lenderUpcoming, ...lenderActive].map(
+      (t) => t.id,
+    ),
+  );
   const history = rows.filter((t) => !grouped.has(t.id));
 
   const row = (t: (typeof rows)[number]) => ({
     id: t.id,
     title: t.quest.title || t.quest.itemName,
     itemName: t.item.name,
-    roleLabel: t.borrowerId === u.id ? "Sebagai peminjam" : "Sebagai pemilik barang",
+    roleLabel:
+      t.borrowerId === u.id ? "Sebagai peminjam" : "Sebagai pemilik barang",
     expectedReturnDate: t.expectedReturnDate,
     status: t.status,
   });
@@ -44,7 +60,10 @@ export default async function Transactions() {
           <div>
             <span className="eyebrow">Riwayat</span>
             <h1>Transaksi</h1>
-            <p className="sub">Pantau serah terima dan pengembalian barang yang sedang berjalan maupun yang sudah selesai.</p>
+            <p className="sub">
+              Pantau serah terima dan pengembalian barang yang sedang berjalan
+              maupun yang sudah selesai.
+            </p>
           </div>
         </div>
         {rows.length ? (

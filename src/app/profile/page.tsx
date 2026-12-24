@@ -15,7 +15,10 @@ export default async function Profile() {
           <div>
             <span className="eyebrow">Akun</span>
             <h1>Profil & privasi</h1>
-            <p className="sub">Kamu mengatur informasi yang dibagikan ke komunitas dan lokasi perkiraan untuk pencarian.</p>
+            <p className="sub">
+              Kamu mengatur informasi yang dibagikan ke komunitas dan lokasi
+              perkiraan untuk pencarian.
+            </p>
           </div>
         </div>
         <ProfileForm />
@@ -25,7 +28,10 @@ export default async function Profile() {
               Dokumen legal
             </h2>
           </div>
-          <p className="sub">Baca ketentuan penggunaan dan kebijakan privasi yang berlaku untuk akunmu.</p>
+          <p className="sub">
+            Baca ketentuan penggunaan dan kebijakan privasi yang berlaku untuk
+            akunmu.
+          </p>
           <div className="toolbar" style={{ marginTop: 12 }}>
             <Link className="btn secondary" href="/terms">
               Syarat dan Ketentuan

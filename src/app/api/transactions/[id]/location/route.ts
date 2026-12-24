@@ -8,27 +8,48 @@ const inputSchema = z.object({
   longitude: z.number().finite().min(-180).max(180),
 });
 
-export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function POST(
+  req: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
   const u = await currentUser();
-  if (!u) return NextResponse.json({ error: "Silakan masuk kembali." }, { status: 401 });
+  if (!u)
+    return NextResponse.json(
+      { error: "Silakan masuk kembali." },
+      { status: 401 },
+    );
   const { id } = await params;
   if (!(await rateLimit(u.id, "transaction-location", 30, 10 * 60_000))) {
-    return NextResponse.json({ error: "Terlalu sering membagikan lokasi. Coba lagi nanti." }, { status: 429 });
+    return NextResponse.json(
+      { error: "Terlalu sering membagikan lokasi. Coba lagi nanti." },
+      { status: 429 },
+    );
   }
   const parsed = inputSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: "Koordinat lokasi tidak valid." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Koordinat lokasi tidak valid." },
+      { status: 400 },
+    );
   }
   const transaction = await db.transaction.findFirst({
     where: { id, borrowerId: u.id },
     select: { id: true, status: true },
   });
   if (!transaction) {
-    return NextResponse.json({ error: "Transaksi tidak ditemukan." }, { status: 404 });
-  }
-  if (!["BORROWED", "RETURN_REQUESTED", "DISPUTED"].includes(transaction.status)) {
     return NextResponse.json(
-      { error: "Lokasi hanya dapat dibagikan selama barang dipinjam atau dalam permasalahan." },
+      { error: "Transaksi tidak ditemukan." },
+      { status: 404 },
+    );
+  }
+  if (
+    !["BORROWED", "RETURN_REQUESTED", "DISPUTED"].includes(transaction.status)
+  ) {
+    return NextResponse.json(
+      {
+        error:
+          "Lokasi hanya dapat dibagikan selama barang dipinjam atau dalam permasalahan.",
+      },
       { status: 409 },
     );
   }

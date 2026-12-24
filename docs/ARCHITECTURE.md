@@ -1,8 +1,8 @@
-# Architecture
+# Arsitektur
 
-- Next.js App Router pages and route handlers live in `src/app`.
-- Domain modules are in `src/lib`: Prisma client, auth, SMTP email, location math, and validated local image storage.
-- SQLite is owned by Prisma. With `DATABASE_URL=file:./data/justlendit.db`, Prisma resolves the file relative to `prisma/schema.prisma`, at `prisma/data/justlendit.db`.
-- Local images are decoded and re-encoded as WebP with Sharp, then stored under `storage/items` or `storage/profiles`. Item images are served through an authenticated route.
-- One PM2 app serves Next.js on `0.0.0.0:5066`; a separate PM2 worker runs SQLite-safe backups.
-- Location coordinates remain server-side. Quest responses return rounded distance estimates only.
+- Halaman dan route handler Next.js App Router berada di `src/app`.
+- Modul domain berada di `src/lib`: klien Prisma, auth, email SMTP, perhitungan lokasi, dan penyimpanan gambar lokal tervalidasi.
+- SQLite dikelola oleh Prisma. Dengan `DATABASE_URL=file:./data/justlendit.db`, Prisma menyelesaikan file relatif terhadap `prisma/schema.prisma`, yaitu di `prisma/data/justlendit.db`.
+- Gambar lokal didekode dan dienkode ulang menjadi WebP dengan Sharp, lalu disimpan di `storage/items` atau `storage/profiles`. Gambar barang disajikan lewat rute terautentikasi.
+- Satu aplikasi PM2 melayani Next.js di `0.0.0.0:5066`; worker PM2 terpisah menjalankan cadangan yang aman untuk SQLite.
+- Koordinat lokasi tetap di server. Respons Quest hanya mengembalikan perkiraan jarak yang dibulatkan.

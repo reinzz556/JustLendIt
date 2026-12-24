@@ -24,7 +24,11 @@ export default async function Quests() {
     db.quest.findMany({
       where: { requesterId: user.id, status: { in: ACTIVE_QUEST_STATUSES } },
       include: {
-        claims: { orderBy: { claimedAt: "desc" }, take: 1, include: { item: { select: { name: true } } } },
+        claims: {
+          orderBy: { claimedAt: "desc" },
+          take: 1,
+          include: { item: { select: { name: true } } },
+        },
       },
       orderBy: { createdAt: "desc" },
       take: 10,
@@ -32,7 +36,9 @@ export default async function Quests() {
     db.questClaim.findMany({
       where: { lenderId: user.id, status: "PENDING" },
       include: {
-        quest: { select: { id: true, title: true, itemName: true, status: true } },
+        quest: {
+          select: { id: true, title: true, itemName: true, status: true },
+        },
         item: { select: { name: true } },
       },
       orderBy: { claimedAt: "desc" },
@@ -53,13 +59,20 @@ export default async function Quests() {
               category: q.category,
               status: q.status,
               returnDate: q.returnDate.toISOString(),
-              claim: c ? { status: c.status, item: { name: c.item.name } } : null,
+              claim: c
+                ? { status: c.status, item: { name: c.item.name } }
+                : null,
             };
           })}
           offers={offers.map((o) => ({
             id: o.id,
             item: { name: o.item.name },
-            quest: { id: o.quest.id, title: o.quest.title, itemName: o.quest.itemName, status: o.quest.status },
+            quest: {
+              id: o.quest.id,
+              title: o.quest.title,
+              itemName: o.quest.itemName,
+              status: o.quest.status,
+            },
           }))}
         />
       </main>

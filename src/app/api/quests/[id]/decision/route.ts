@@ -5,12 +5,24 @@ import { currentUser } from "@/lib/security";
 
 const inputSchema = z.object({
   decision: z.enum(["ACCEPT", "REJECT"]),
-  reason: z.string().trim().min(5, "Tulis alasan penolakan minimal 5 karakter.").max(500).optional(),
+  reason: z
+    .string()
+    .trim()
+    .min(5, "Tulis alasan penolakan minimal 5 karakter.")
+    .max(500)
+    .optional(),
 });
 
-export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function POST(
+  req: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
   const u = await currentUser();
-  if (!u) return NextResponse.json({ error: "Silakan masuk kembali." }, { status: 401 });
+  if (!u)
+    return NextResponse.json(
+      { error: "Silakan masuk kembali." },
+      { status: 401 },
+    );
   const { id } = await params;
   try {
     const parsed = inputSchema.safeParse(await req.json());
@@ -22,7 +34,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     }
     const { decision, reason } = parsed.data;
     if (decision === "REJECT" && !reason) {
-      return NextResponse.json({ error: "Tulis alasan penolakan terlebih dahulu." }, { status: 400 });
+      return NextResponse.json(
+        { error: "Tulis alasan penolakan terlebih dahulu." },
+        { status: 400 },
+      );
     }
     const claim = await db.questClaim.findFirst({
       where: { questId: id, status: "PENDING" },
@@ -30,13 +45,19 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       include: { quest: true, item: true },
     });
     if (!claim || claim.quest.requesterId !== u.id) {
-      return NextResponse.json({ error: "Tawaran Quest tidak ditemukan." }, { status: 404 });
+      return NextResponse.json(
+        { error: "Tawaran Quest tidak ditemukan." },
+        { status: 404 },
+      );
     }
 
     if (decision === "REJECT") {
       const rejectedReason = reason!;
       const now = new Date();
-      const nextExpiry = claim.quest.expiresAt > now ? claim.quest.expiresAt : new Date(now.getTime() + 7 * 86400_000);
+      const nextExpiry =
+        claim.quest.expiresAt > now
+          ? claim.quest.expiresAt
+          : new Date(now.getTime() + 7 * 86400_000);
       await db.$transaction(async (tx) => {
         await tx.questClaim.update({
           where: { id: claim.id },
@@ -118,7 +139,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     return NextResponse.json({ ok: true, status: nextStatus }, { status: 201 });
   } catch (e) {
     return NextResponse.json(
-      { error: e instanceof z.ZodError ? "Keputusan tidak valid." : "Keputusan tidak dapat diproses. Muat ulang Quest." },
+      {
+        error:
+          e instanceof z.ZodError
+            ? "Keputusan tidak valid."
+            : "Keputusan tidak dapat diproses. Muat ulang Quest.",
+      },
       { status: 409 },
     );
   }

@@ -32,7 +32,13 @@ export default async function ChatListPage() {
     include: {
       quest: {
         include: {
-          requester: { select: { id: true, username: true, profile: { select: { fullName: true } } } },
+          requester: {
+            select: {
+              id: true,
+              username: true,
+              profile: { select: { fullName: true } },
+            },
+          },
         },
       },
       item: { select: { name: true } },
@@ -41,21 +47,35 @@ export default async function ChatListPage() {
     orderBy: { claimedAt: "desc" },
     take: 50,
   });
-  const lenderIds = Array.from(new Set(claims.filter((c) => c.quest.requesterId === u.id).map((c) => c.lenderId)));
+  const lenderIds = Array.from(
+    new Set(
+      claims.filter((c) => c.quest.requesterId === u.id).map((c) => c.lenderId),
+    ),
+  );
   const lenders = lenderIds.length
     ? await db.user.findMany({
         where: { id: { in: lenderIds } },
-        select: { id: true, username: true, profile: { select: { fullName: true } } },
+        select: {
+          id: true,
+          username: true,
+          profile: { select: { fullName: true } },
+        },
       })
     : [];
   const lenderMap = new Map(lenders.map((l) => [l.id, l]));
   const rows = claims
     .map((c) => {
       const iAmRequester = c.quest.requesterId === u.id;
-      const other = iAmRequester ? lenderMap.get(c.lenderId) : c.quest.requester;
-      const otherName = other?.profile?.fullName || other?.username || "Pengguna";
+      const other = iAmRequester
+        ? lenderMap.get(c.lenderId)
+        : c.quest.requester;
+      const otherName =
+        other?.profile?.fullName || other?.username || "Pengguna";
       const last = c.messages[0];
-      const activity = Math.max(c.claimedAt.getTime(), last?.createdAt.getTime() ?? 0);
+      const activity = Math.max(
+        c.claimedAt.getTime(),
+        last?.createdAt.getTime() ?? 0,
+      );
       return {
         id: c.id,
         otherName,
@@ -63,7 +83,9 @@ export default async function ChatListPage() {
         itemName: c.item.name,
         questTitle: c.quest.title || c.quest.itemName,
         status: c.status,
-        lastText: last ? preview(last.kind, last.body, last.fileName) : "Belum ada pesan.",
+        lastText: last
+          ? preview(last.kind, last.body, last.fileName)
+          : "Belum ada pesan.",
         lastAt: last?.createdAt ?? c.claimedAt,
         activity,
       };
@@ -79,26 +101,42 @@ export default async function ChatListPage() {
             <span className="eyebrow">Diskusi tawaran</span>
             <h1>Chat</h1>
             <p className="sub">
-              Diskusikan barang, kirim pesan suara, gambar, video, atau dokumen, dan sepakati titik kumpul.
+              Diskusikan barang, kirim pesan suara, gambar, video, atau dokumen,
+              dan sepakati titik kumpul.
             </p>
           </div>
         </div>
         {rows.length ? (
           <div className="chat-list">
             {rows.map((row) => (
-              <Link key={row.id} className="chat-list-row" href={`/chat/${row.id}`}>
+              <Link
+                key={row.id}
+                className="chat-list-row"
+                href={`/chat/${row.id}`}
+              >
                 <span className="chat-avatar" aria-hidden="true">
                   {initialOf(row.otherName)}
                 </span>
                 <div className="chat-list-main">
                   <div className="chat-list-top">
                     <h2>{row.otherName}</h2>
-                    <time className="small mono" dateTime={row.lastAt.toISOString()}>
-                      {row.lastAt.toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                    <time
+                      className="small mono"
+                      dateTime={row.lastAt.toISOString()}
+                    >
+                      {row.lastAt.toLocaleString("id-ID", {
+                        day: "numeric",
+                        month: "short",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
                     </time>
                   </div>
                   <p className="small">
-                    {row.roleLabel} · Tawaran <strong style={{ color: "var(--text)" }}>{row.itemName}</strong>
+                    {row.roleLabel} · Tawaran{" "}
+                    <strong style={{ color: "var(--text)" }}>
+                      {row.itemName}
+                    </strong>
                   </p>
                   <p className="chat-preview">{row.lastText}</p>
                   <div className="chat-list-meta">
@@ -106,7 +144,11 @@ export default async function ChatListPage() {
                     <StatusBadge status={row.status} kind="claim" />
                   </div>
                 </div>
-                <ArrowRight size={16} aria-hidden="true" className="chat-list-arrow" />
+                <ArrowRight
+                  size={16}
+                  aria-hidden="true"
+                  className="chat-list-arrow"
+                />
               </Link>
             ))}
           </div>

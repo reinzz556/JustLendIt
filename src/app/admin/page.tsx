@@ -17,18 +17,30 @@ const RESOLUTION_LABELS: Record<string, string> = {
 
 function fmtDateTime(d: Date | null) {
   return d
-    ? d.toLocaleString("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
+    ? d.toLocaleString("id-ID", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
     : "-";
 }
 
-function derivePreviousStatus(d: {
-  previousTransactionStatus: string | null;
-  transaction: { events: { eventType: string }[] };
-}, meetingStatus: string | null) {
+function derivePreviousStatus(
+  d: {
+    previousTransactionStatus: string | null;
+    transaction: { events: { eventType: string }[] };
+  },
+  meetingStatus: string | null,
+) {
   const stored = d.previousTransactionStatus;
   if (stored && stored !== "DISPUTED") return stored;
-  if (d.transaction.events.some((e) => e.eventType === "REQUEST_RETURN")) return "RETURN_REQUESTED";
-  const handover = d.transaction.events.filter((e) => e.eventType === "HANDOVER_CONFIRM").length;
+  if (d.transaction.events.some((e) => e.eventType === "REQUEST_RETURN"))
+    return "RETURN_REQUESTED";
+  const handover = d.transaction.events.filter(
+    (e) => e.eventType === "HANDOVER_CONFIRM",
+  ).length;
   if (handover >= 2) return "BORROWED";
   if (meetingStatus === "AGREED") return "MEETING_SCHEDULED";
   return "ACCEPTED";
@@ -38,13 +50,34 @@ export default async function Admin() {
   const u = await currentUser();
   if (!u) redirect("/login");
   if (u.role !== "ADMIN") redirect("/dashboard");
-  const [users, active, items, quests, transactions, reports, openDisputeCount, disputes, resolvedDisputes, audits] = await Promise.all([
+  const [
+    users,
+    active,
+    items,
+    quests,
+    transactions,
+    reports,
+    openDisputeCount,
+    disputes,
+    resolvedDisputes,
+    audits,
+  ] = await Promise.all([
     db.user.count(),
     db.user.count({ where: { status: "ACTIVE" } }),
     db.item.count(),
-    db.quest.count({ where: { status: { in: ["OPEN", "CLAIMED", "ACCEPTED", "BORROWED", "RETURN_REQUESTED"] } } }),
+    db.quest.count({
+      where: {
+        status: {
+          in: ["OPEN", "CLAIMED", "ACCEPTED", "BORROWED", "RETURN_REQUESTED"],
+        },
+      },
+    }),
     db.transaction.count(),
-    db.report.findMany({ where: { status: "OPEN" }, orderBy: { createdAt: "desc" }, take: 30 }),
+    db.report.findMany({
+      where: { status: "OPEN" },
+      orderBy: { createdAt: "desc" },
+      take: 30,
+    }),
     db.dispute.count({ where: { status: "OPEN" } }),
     db.dispute.findMany({
       where: { status: "OPEN" },
@@ -78,7 +111,11 @@ export default async function Admin() {
 
   const userIds = Array.from(
     new Set([
-      ...disputes.flatMap((d) => [d.openedById, d.transaction.borrowerId, d.transaction.lenderId]),
+      ...disputes.flatMap((d) => [
+        d.openedById,
+        d.transaction.borrowerId,
+        d.transaction.lenderId,
+      ]),
       ...resolvedDisputes.flatMap((d) => [
         d.openedById,
         d.transaction.borrowerId,
@@ -93,7 +130,13 @@ export default async function Admin() {
         select: {
           id: true,
           username: true,
-          profile: { select: { fullName: true, locationLatitude: true, locationLongitude: true } },
+          profile: {
+            select: {
+              fullName: true,
+              locationLatitude: true,
+              locationLongitude: true,
+            },
+          },
         },
       })
     : [];
@@ -119,7 +162,8 @@ export default async function Admin() {
       })
     : [];
   const claimMap = new Map<string, (typeof claims)[number]>();
-  for (const c of claims) if (!claimMap.has(c.questId)) claimMap.set(c.questId, c);
+  for (const c of claims)
+    if (!claimMap.has(c.questId)) claimMap.set(c.questId, c);
 
   const stats: [string, number][] = [
     ["Pengguna", users],
@@ -137,7 +181,10 @@ export default async function Admin() {
           <div>
             <span className="eyebrow">Moderasi</span>
             <h1>Moderasi komunitas</h1>
-            <p className="sub">Ringkasan data, permasalahan, laporan terbuka, dan audit tindakan admin.</p>
+            <p className="sub">
+              Ringkasan data, permasalahan, laporan terbuka, dan audit tindakan
+              admin.
+            </p>
           </div>
         </div>
 
@@ -158,10 +205,16 @@ export default async function Admin() {
             {disputes.map((d) => {
               const t = d.transaction;
               const claim = claimMap.get(t.questId);
-              const previousStatus = derivePreviousStatus(d, claim?.meetingStatus ?? null);
-              const handoverCount = t.events.filter((e) => e.eventType === "HANDOVER_CONFIRM").length;
+              const previousStatus = derivePreviousStatus(
+                d,
+                claim?.meetingStatus ?? null,
+              );
+              const handoverCount = t.events.filter(
+                (e) => e.eventType === "HANDOVER_CONFIRM",
+              ).length;
               const borrowedPhase =
-                ["BORROWED", "RETURN_REQUESTED"].includes(previousStatus) || handoverCount >= 2;
+                ["BORROWED", "RETURN_REQUESTED"].includes(previousStatus) ||
+                handoverCount >= 2;
               const openedRole =
                 d.openedById === t.borrowerId
                   ? "Peminjam"
@@ -169,7 +222,9 @@ export default async function Admin() {
                     ? "Pemilik barang"
                     : "Pengguna";
               const borrower = personMap.get(t.borrowerId);
-              const hasShared = t.borrowerLastLatitude != null && t.borrowerLastLongitude != null;
+              const hasShared =
+                t.borrowerLastLatitude != null &&
+                t.borrowerLastLongitude != null;
               const profileLat = borrower?.profile?.locationLatitude ?? null;
               const profileLon = borrower?.profile?.locationLongitude ?? null;
               return (
@@ -179,8 +234,11 @@ export default async function Admin() {
                       <span className="eyebrow">Permasalahan terbuka</span>
                       <h2>{t.quest.title || t.quest.itemName}</h2>
                       <p className="sub">
-                        Barang: <strong style={{ color: "var(--text)" }}>{t.item.name}</strong> · Transaksi{" "}
-                        <span className="mono">{t.id}</span>
+                        Barang:{" "}
+                        <strong style={{ color: "var(--text)" }}>
+                          {t.item.name}
+                        </strong>{" "}
+                        · Transaksi <span className="mono">{t.id}</span>
                       </p>
                     </div>
                     <StatusBadge status={d.status} kind="dispute" />
@@ -190,7 +248,8 @@ export default async function Admin() {
                     <div>
                       <dt>Dibuka oleh</dt>
                       <dd>
-                        {nameOf(d.openedById)} <span className="small">({openedRole})</span>
+                        {nameOf(d.openedById)}{" "}
+                        <span className="small">({openedRole})</span>
                       </dd>
                     </div>
                     <div>
@@ -200,12 +259,17 @@ export default async function Admin() {
                     <div>
                       <dt>Status sebelum permasalahan</dt>
                       <dd>
-                        <StatusBadge status={previousStatus} kind="transaction" />
+                        <StatusBadge
+                          status={previousStatus}
+                          kind="transaction"
+                        />
                       </dd>
                     </div>
                     <div>
                       <dt>Target kembali</dt>
-                      <dd>{t.expectedReturnDate.toLocaleDateString("id-ID")}</dd>
+                      <dd>
+                        {t.expectedReturnDate.toLocaleDateString("id-ID")}
+                      </dd>
                     </div>
                     <div>
                       <dt>Peminjam</dt>
@@ -228,9 +292,12 @@ export default async function Admin() {
                     {hasShared ? (
                       <>
                         <strong>
-                          {t.borrowerLastLatitude!.toFixed(5)}, {t.borrowerLastLongitude!.toFixed(5)}
+                          {t.borrowerLastLatitude!.toFixed(5)},{" "}
+                          {t.borrowerLastLongitude!.toFixed(5)}
                         </strong>
-                        <span className="small">Dibagikan {fmtDateTime(t.borrowerLastLocationAt)}</span>
+                        <span className="small">
+                          Dibagikan {fmtDateTime(t.borrowerLastLocationAt)}
+                        </span>
                         <MapLinks
                           latitude={t.borrowerLastLatitude!}
                           longitude={t.borrowerLastLongitude!}
@@ -243,9 +310,14 @@ export default async function Admin() {
                     {profileLat != null && profileLon != null && (
                       <>
                         <span className="small">
-                          Lokasi perkiraan profil: {profileLat.toFixed(4)}, {profileLon.toFixed(4)}
+                          Lokasi perkiraan profil: {profileLat.toFixed(4)},{" "}
+                          {profileLon.toFixed(4)}
                         </span>
-                        <MapLinks latitude={profileLat} longitude={profileLon} label="profil peminjam" />
+                        <MapLinks
+                          latitude={profileLat}
+                          longitude={profileLon}
+                          label="profil peminjam"
+                        />
                       </>
                     )}
                   </div>
@@ -255,13 +327,14 @@ export default async function Admin() {
                       <span className="small">Titik kumpul disepakati</span>
                       <strong>{claim.meetingPlace}</strong>
                       {claim.meetingNote && <span>{claim.meetingNote}</span>}
-                      {claim.meetingLatitude != null && claim.meetingLongitude != null && (
-                        <MapLinks
-                          latitude={claim.meetingLatitude}
-                          longitude={claim.meetingLongitude}
-                          label="titik kumpul"
-                        />
-                      )}
+                      {claim.meetingLatitude != null &&
+                        claim.meetingLongitude != null && (
+                          <MapLinks
+                            latitude={claim.meetingLatitude}
+                            longitude={claim.meetingLongitude}
+                            label="titik kumpul"
+                          />
+                        )}
                     </div>
                   )}
 
@@ -299,10 +372,15 @@ export default async function Admin() {
                     <tr key={d.id}>
                       <td className="mono">{fmtDateTime(d.resolvedAt)}</td>
                       <td>
-                        {d.transaction.quest.title || d.transaction.quest.itemName}
+                        {d.transaction.quest.title ||
+                          d.transaction.quest.itemName}
                         <div className="small">{d.transaction.item.name}</div>
                       </td>
-                      <td>{RESOLUTION_LABELS[d.resolutionAction || ""] || d.resolutionAction || "Selesai"}</td>
+                      <td>
+                        {RESOLUTION_LABELS[d.resolutionAction || ""] ||
+                          d.resolutionAction ||
+                          "Selesai"}
+                      </td>
                       <td className="reason">{d.resolution}</td>
                       <td>{d.resolvedById ? nameOf(d.resolvedById) : "-"}</td>
                     </tr>
@@ -354,7 +432,9 @@ export default async function Admin() {
                 </tbody>
               </table>
             </div>
-            <p className="table-hint">Geser tabel ke samping untuk melihat semua kolom di layar kecil.</p>
+            <p className="table-hint">
+              Geser tabel ke samping untuk melihat semua kolom di layar kecil.
+            </p>
           </>
         ) : (
           <EmptyState
@@ -381,7 +461,9 @@ export default async function Admin() {
               <tbody>
                 {audits.map((a) => (
                   <tr key={a.id}>
-                    <td className="mono">{a.createdAt.toLocaleString("id-ID")}</td>
+                    <td className="mono">
+                      {a.createdAt.toLocaleString("id-ID")}
+                    </td>
                     <td>{a.action}</td>
                     <td>
                       <span className="mono">{a.targetType}</span>
@@ -394,7 +476,11 @@ export default async function Admin() {
             </table>
           </div>
         ) : (
-          <EmptyState icon={ShieldCheck} title="Belum ada audit" description="Tindakan admin akan tercatat di sini." />
+          <EmptyState
+            icon={ShieldCheck}
+            title="Belum ada audit"
+            description="Tindakan admin akan tercatat di sini."
+          />
         )}
       </main>
     </>

@@ -12,7 +12,11 @@ function initialOf(name: string) {
   return (name.trim()[0] || "?").toUpperCase();
 }
 
-export default async function ChatRoomPage({ params }: { params: Promise<{ claimId: string }> }) {
+export default async function ChatRoomPage({
+  params,
+}: {
+  params: Promise<{ claimId: string }>;
+}) {
   const u = await currentUser();
   if (!u) redirect("/login");
   const { claimId } = await params;
@@ -21,10 +25,24 @@ export default async function ChatRoomPage({ params }: { params: Promise<{ claim
     include: {
       quest: {
         include: {
-          requester: { select: { id: true, username: true, profile: { select: { fullName: true } } } },
+          requester: {
+            select: {
+              id: true,
+              username: true,
+              profile: { select: { fullName: true } },
+            },
+          },
         },
       },
-      item: { select: { id: true, name: true, category: true, condition: true, description: true } },
+      item: {
+        select: {
+          id: true,
+          name: true,
+          category: true,
+          condition: true,
+          description: true,
+        },
+      },
       messages: { orderBy: { createdAt: "desc" }, take: 200 },
     },
   });
@@ -40,11 +58,20 @@ export default async function ChatRoomPage({ params }: { params: Promise<{ claim
   const lender = isRequester
     ? await db.user.findUnique({
         where: { id: claim.lenderId },
-        select: { id: true, username: true, profile: { select: { fullName: true } } },
+        select: {
+          id: true,
+          username: true,
+          profile: { select: { fullName: true } },
+        },
       })
     : null;
-  const requesterName = claim.quest.requester.profile?.fullName || claim.quest.requester.username;
-  const lenderName = lender?.profile?.fullName || lender?.username || u.profile?.fullName || u.username;
+  const requesterName =
+    claim.quest.requester.profile?.fullName || claim.quest.requester.username;
+  const lenderName =
+    lender?.profile?.fullName ||
+    lender?.username ||
+    u.profile?.fullName ||
+    u.username;
   const otherName = isRequester ? lenderName : requesterName;
   const otherRole = isRequester ? "Pemilik barang" : "Peminjam";
   const currentName = isRequester ? requesterName : lenderName;
@@ -65,7 +92,10 @@ export default async function ChatRoomPage({ params }: { params: Promise<{ claim
           <ArrowLeft size={15} aria-hidden="true" />
           Semua chat
         </Link>
-        <section className="chat-panel" aria-label={`Obrolan dengan ${otherName}`}>
+        <section
+          className="chat-panel"
+          aria-label={`Obrolan dengan ${otherName}`}
+        >
           <header className="chat-head">
             <span className="chat-avatar" aria-hidden="true">
               {initialOf(otherName)}
@@ -109,7 +139,9 @@ export default async function ChatRoomPage({ params }: { params: Promise<{ claim
             }}
             currentUserId={u.id}
             currentName={currentName}
-            initialMessages={claim.messages.reverse().map((m) => serializeMessage(m, u.id))}
+            initialMessages={claim.messages
+              .reverse()
+              .map((m) => serializeMessage(m, u.id))}
           />
         </section>
       </main>

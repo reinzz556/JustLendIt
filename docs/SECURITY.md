@@ -1,9 +1,9 @@
-# Security notes
+# Catatan keamanan
 
-Implemented: Argon2id password hashing; HMAC OTP/session hashes; HTTP-only SameSite cookies; OTP expiration, single-use state and throttling; backend ownership checks; transaction status checks; atomic Quest claim; authenticated image serving; signature-checked raster uploads; WebP re-encoding; security headers; admin role checks and audit records.
+Sudah diterapkan: hashing kata sandi Argon2id; hash OTP/sesi HMAC; cookie HTTP-only SameSite; kedaluwarsa OTP, status sekali pakai, dan pembatasan laju; pemeriksaan kepemilikan di backend; pemeriksaan status transaksi; klaim Quest atomik; penyajian gambar terautentikasi; unggahan raster dengan pemeriksaan tanda tangan; enkode ulang WebP; header keamanan; pemeriksaan peran admin dan catatan audit.
 
-Limitations requiring review: the app trusts the last `X-Forwarded-For` hop and therefore relies on the parent proxy overwriting/appending that header correctly. No automated adversarial security suite or external penetration test has run. Risk flags and reputation rules are intentionally limited MVP logic. Admin bootstrap is an explicit command and prompts for the password without terminal echo.
+Keterbatasan yang perlu ditinjau: aplikasi memercayai hop `X-Forwarded-For` terakhir dan karenanya bergantung pada proxy induk yang menimpa/menambahkan header itu dengan benar. Belum ada rangkaian keamanan adversarial otomatis atau tes penetrasi eksternal. Penanda risiko dan aturan reputasi sengaja dibuat sebagai logika MVP terbatas. Bootstrap admin adalah perintah eksplisit dan meminta kata sandi tanpa gema terminal.
 
-Dependency audit found high advisories in Prisma 6 CLI transitive dependencies (`deepmerge-ts` and `effect`). The available automatic fix requires Prisma 7, a major migration; no forced upgrade was applied. PostCSS was pinned to a patched compatible version. Reassess the Prisma toolchain before treating the service as fully production-ready.
+Audit dependensi menemukan peringatan tinggi pada dependensi transitif CLI Prisma 6 (`deepmerge-ts` dan `effect`). Perbaikan otomatis yang tersedia memerlukan Prisma 7, migrasi major; tidak ada peningkatan paksa yang diterapkan. PostCSS disematkan ke versi kompatibel yang sudah ditambal. Tinjau ulang toolchain Prisma sebelum menganggap layanan sepenuhnya siap produksi.
 
-Never publish `.env`, backups, raw location fields, OTP/session hashes, or private report data. Configure SPF, DKIM and DMARC with the mail host for reliable email authentication.
+Jangan pernah mempublikasikan `.env`, cadangan, kolom lokasi mentah, hash OTP/sesi, atau data laporan privat. Konfigurasikan SPF, DKIM, dan DMARC dengan host email agar autentikasi email andal.

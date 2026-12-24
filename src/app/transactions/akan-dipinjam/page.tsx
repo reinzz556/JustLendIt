@@ -11,8 +11,14 @@ export default async function UpcomingBorrows() {
   const u = await currentUser();
   if (!u) redirect("/login");
   const rows = await db.transaction.findMany({
-    where: { borrowerId: u.id, status: { in: ["ACCEPTED", "MEETING_SCHEDULED"] } },
-    include: { quest: { select: { title: true, itemName: true } }, item: { select: { name: true } } },
+    where: {
+      borrowerId: u.id,
+      status: { in: ["ACCEPTED", "MEETING_SCHEDULED"] },
+    },
+    include: {
+      quest: { select: { title: true, itemName: true } },
+      item: { select: { name: true } },
+    },
     orderBy: { createdAt: "desc" },
     take: 50,
   });
@@ -22,13 +28,21 @@ export default async function UpcomingBorrows() {
       <main className="shell">
         <div className="page-head">
           <div>
-            <Link className="link" href="/transactions" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <Link
+              className="link"
+              href="/transactions"
+              style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+            >
               <ArrowLeft size={15} aria-hidden="true" />
               Semua transaksi
             </Link>
-            <span className="eyebrow" style={{ marginTop: 10 }}>Pinjaman</span>
+            <span className="eyebrow" style={{ marginTop: 10 }}>
+              Pinjaman
+            </span>
             <h1>Barang yang akan di pinjam</h1>
-            <p className="sub">Barang yang sudah disetujui dan menunggu serah terima.</p>
+            <p className="sub">
+              Barang yang sudah disetujui dan menunggu serah terima.
+            </p>
           </div>
         </div>
         {rows.length ? (

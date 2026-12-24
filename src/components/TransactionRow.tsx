@@ -19,7 +19,9 @@ export default function TransactionRow({ tx }: { tx: TransactionRowData }) {
         <div className="tx-meta">
           <span>{tx.itemName}</span>
           {tx.roleLabel && <span>{tx.roleLabel}</span>}
-          <span className="mono">Kembali {tx.expectedReturnDate.toLocaleDateString("id-ID")}</span>
+          <span className="mono">
+            Kembali {tx.expectedReturnDate.toLocaleDateString("id-ID")}
+          </span>
         </div>
       </div>
       <div className="tx-side">

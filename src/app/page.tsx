@@ -21,19 +21,55 @@ const SAMPLE_PINS = [
 ];
 
 const SAMPLE_QUESTS = [
-  { title: "Butuh bor listrik untuk rak buku", category: "Elektronik", distance: "1,2 km" },
-  { title: "Pinjam tangga lipat 2 meter", category: "Peralatan Rumah", distance: "0,8 km" },
-  { title: "Tenda kemah untuk akhir pekan", category: "Peralatan Outdoor", distance: "3,4 km" },
-  { title: "Proyektor untuk acara RT", category: "Elektronik", distance: "2,1 km" },
-  { title: "Mixer untuk bikin kue", category: "Peralatan Rumah", distance: "1,6 km" },
-  { title: "Kursi lipat tambahan 4 buah", category: "Peralatan Rumah", distance: "2,9 km" },
+  {
+    title: "Butuh bor listrik untuk rak buku",
+    category: "Elektronik",
+    distance: "1,2 km",
+  },
+  {
+    title: "Pinjam tangga lipat 2 meter",
+    category: "Peralatan Rumah",
+    distance: "0,8 km",
+  },
+  {
+    title: "Tenda kemah untuk akhir pekan",
+    category: "Peralatan Outdoor",
+    distance: "3,4 km",
+  },
+  {
+    title: "Proyektor untuk acara RT",
+    category: "Elektronik",
+    distance: "2,1 km",
+  },
+  {
+    title: "Mixer untuk bikin kue",
+    category: "Peralatan Rumah",
+    distance: "1,6 km",
+  },
+  {
+    title: "Kursi lipat tambahan 4 buah",
+    category: "Peralatan Rumah",
+    distance: "2,9 km",
+  },
 ];
 
 const STEPS = [
-  { title: "Buat Quest", text: "Tulis barang yang kamu butuhkan, tanggal pinjam, dan radius pencarian." },
-  { title: "Pilih pemilik", text: "Pemilik barang di sekitar menawarkan barangnya untuk Quest milikmu." },
-  { title: "Serah terima dua pihak", text: "Peminjam dan pemilik sama-sama mengonfirmasi barang sudah diserahkan." },
-  { title: "Kembalikan", text: "Peminjam mengajukan pengembalian, lalu pemilik mengonfirmasi barang kembali." },
+  {
+    title: "Buat Quest",
+    text: "Tulis barang yang kamu butuhkan, tanggal pinjam, dan radius pencarian.",
+  },
+  {
+    title: "Pilih pemilik",
+    text: "Pemilik barang di sekitar menawarkan barangnya untuk Quest milikmu.",
+  },
+  {
+    title: "Serah terima dua pihak",
+    text: "Peminjam dan pemilik sama-sama mengonfirmasi barang sudah diserahkan.",
+  },
+  {
+    title: "Kembalikan",
+    text: "Peminjam mengajukan pengembalian, lalu pemilik mengonfirmasi barang kembali.",
+  },
 ];
 
 export default async function Home() {
@@ -81,14 +117,17 @@ export default async function Home() {
             <span className="eyebrow">Borrow Nearby. Share Freely.</span>
             <h1>Butuh sesuatu sebentar? Pinjam aja dari orang sekitarmu.</h1>
             <p className="sub">
-              Temukan barang yang kamu perlukan, tawarkan barang yang jarang dipakai, dan tumbuhkan kebiasaan berbagi di
-              lingkunganmu.
+              Temukan barang yang kamu perlukan, tawarkan barang yang jarang
+              dipakai, dan tumbuhkan kebiasaan berbagi di lingkunganmu.
             </p>
             <div className="hero-actions">
               <Link className="btn" href="/quests">
                 Jelajahi Quest <ArrowRight size={16} aria-hidden="true" />
               </Link>
-              <Link className="btn secondary" href={user ? "/dashboard" : "/register"}>
+              <Link
+                className="btn secondary"
+                href={user ? "/dashboard" : "/register"}
+              >
                 {user ? "Buka dashboard" : "Mulai berbagi"}
               </Link>
             </div>
@@ -101,7 +140,10 @@ export default async function Home() {
             <Radar variant="hero" pins={SAMPLE_PINS} />
             <p className="radar-caption">
               <strong>Contoh tampilan</strong>
-              <span>Pin contoh: bor, tangga, tenda, proyektor, mixer, kursi lipat. Bukan lokasi pengguna.</span>
+              <span>
+                Pin contoh: bor, tangga, tenda, proyektor, mixer, kursi lipat.
+                Bukan lokasi pengguna.
+              </span>
             </p>
           </div>
         </section>
@@ -112,12 +154,23 @@ export default async function Home() {
               <span className="eyebrow">Sekilas</span>
               <h2 id="ticker-title">Contoh Quest</h2>
             </div>
-            <span className="small">Arahkan kursor atau fokus untuk menjeda.</span>
+            <span className="small">
+              Arahkan kursor atau fokus untuk menjeda.
+            </span>
           </div>
-          <div className="ticker" role="group" aria-label="Contoh Quest berjalan. Fokus untuk menjeda." tabIndex={0}>
+          <div
+            className="ticker"
+            role="group"
+            aria-label="Contoh Quest berjalan. Fokus untuk menjeda."
+            tabIndex={0}
+          >
             <div className="ticker-track">
               {[0, 1].map((copy) => (
-                <div key={copy} style={{ display: "flex", gap: 12 }} aria-hidden={copy === 1 ? true : undefined}>
+                <div
+                  key={copy}
+                  style={{ display: "flex", gap: 12 }}
+                  aria-hidden={copy === 1 ? true : undefined}
+                >
                   {SAMPLE_QUESTS.map((q) => (
                     <span className="ticker-item" key={`${copy}-${q.title}`}>
                       <span>{q.title}</span>
@@ -167,8 +220,8 @@ export default async function Home() {
               </span>
               <h3>Verifikasi email</h3>
               <p className="sub">
-                Akun aktif setelah alamat email diverifikasi dengan kode sekali pakai. Kode punya masa berlaku dan
-                dibatasi jumlah percobaannya.
+                Akun aktif setelah alamat email diverifikasi dengan kode sekali
+                pakai. Kode punya masa berlaku dan dibatasi jumlah percobaannya.
               </p>
             </article>
             <article className="bento-item">
@@ -176,14 +229,20 @@ export default async function Home() {
                 <ClipboardCheck size={20} />
               </span>
               <h3>Konfirmasi dua pihak</h3>
-              <p className="sub">Penyerahan dan pengembalian barang baru dianggap selesai jika kedua pihak mengonfirmasi.</p>
+              <p className="sub">
+                Penyerahan dan pengembalian barang baru dianggap selesai jika
+                kedua pihak mengonfirmasi.
+              </p>
             </article>
             <article className="bento-item">
               <span className="bento-icon" aria-hidden="true">
                 <History size={20} />
               </span>
               <h3>Riwayat transaksi</h3>
-              <p className="sub">Setiap tahap tercatat dengan waktu dan pelakunya, dari serah terima sampai pengembalian.</p>
+              <p className="sub">
+                Setiap tahap tercatat dengan waktu dan pelakunya, dari serah
+                terima sampai pengembalian.
+              </p>
             </article>
             <article className="bento-item wide">
               <span className="bento-icon" aria-hidden="true">
@@ -191,12 +250,21 @@ export default async function Home() {
               </span>
               <h3>Permasalahan</h3>
               <p className="sub">
-                Jika ada kendala, salah satu pihak bisa membuka permasalahan sebelum transaksi selesai. Tim komunitas meninjau
-                laporan lewat panel moderasi.
+                Jika ada kendala, salah satu pihak bisa membuka permasalahan
+                sebelum transaksi selesai. Tim komunitas meninjau laporan lewat
+                panel moderasi.
               </p>
             </article>
           </div>
-          <div className="section" style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center" }}>
+          <div
+            className="section"
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: 12,
+              alignItems: "center",
+            }}
+          >
             <Link className="btn" href={user ? "/dashboard" : "/register"}>
               <HandHeart size={16} aria-hidden="true" />
               {user ? "Buka dashboard" : "Mulai berbagi"}
@@ -207,7 +275,6 @@ export default async function Home() {
           </div>
         </section>
       </main>
-
     </div>
   );
 }

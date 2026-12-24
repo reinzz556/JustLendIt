@@ -48,7 +48,11 @@ function toForm(data: LocationInitial): FormState {
   };
 }
 
-export default function LocationCard({ initial }: { initial: LocationInitial }) {
+export default function LocationCard({
+  initial,
+}: {
+  initial: LocationInitial;
+}) {
   const [data, setData] = useState<LocationInitial>(initial);
   const [form, setForm] = useState<FormState>(() => toForm(initial));
   const [busy, setBusy] = useState<"" | "save" | "gps" | "clear">("");
@@ -128,21 +132,30 @@ export default function LocationCard({ initial }: { initial: LocationInitial }) 
           setData((d) => ({ ...d, latitude, longitude }));
           setNotice("Koordinat lokasi dari perangkat berhasil diperbarui.");
         } catch (err) {
-          setError(err instanceof Error ? err.message : "Lokasi gagal disimpan.");
+          setError(
+            err instanceof Error ? err.message : "Lokasi gagal disimpan.",
+          );
         } finally {
           setBusy("");
         }
       },
       () => {
         setBusy("");
-        setError("Izin lokasi tidak diberikan atau lokasi tidak tersedia. Pastikan GPS dan izin browser aktif.");
+        setError(
+          "Izin lokasi tidak diberikan atau lokasi tidak tersedia. Pastikan GPS dan izin browser aktif.",
+        );
       },
-      { enableHighAccuracy: false, timeout: 15000, maximumAge: 0 }
+      { enableHighAccuracy: false, timeout: 15000, maximumAge: 0 },
     );
   }
 
   async function clear() {
-    if (!window.confirm("Hapus koordinat, alamat rinci, dan wilayah yang ditampilkan?")) return;
+    if (
+      !window.confirm(
+        "Hapus koordinat, alamat rinci, dan wilayah yang ditampilkan?",
+      )
+    )
+      return;
     setError("");
     setNotice("");
     setBusy("clear");
@@ -177,12 +190,20 @@ export default function LocationCard({ initial }: { initial: LocationInitial }) 
           <span className="eyebrow">Lokasi &amp; alamat</span>
           <h2 id="location-title">Hasil lacakan lokasi</h2>
           <p className="sub">
-            Cek kembali lokasi yang tersimpan. Kalau ada yang belum tepat, perbaiki detailnya lalu simpan.
+            Cek kembali lokasi yang tersimpan. Kalau ada yang belum tepat,
+            perbaiki detailnya lalu simpan.
           </p>
         </div>
-        <button type="button" className="btn secondary" onClick={detect} disabled={!!busy}>
+        <button
+          type="button"
+          className="btn secondary"
+          onClick={detect}
+          disabled={!!busy}
+        >
           <LocateFixed size={16} aria-hidden="true" />
-          {busy === "gps" ? "Melacak lokasi…" : "Perbarui dari lokasi perangkat"}
+          {busy === "gps"
+            ? "Melacak lokasi…"
+            : "Perbarui dari lokasi perangkat"}
         </button>
       </div>
 
@@ -190,9 +211,17 @@ export default function LocationCard({ initial }: { initial: LocationInitial }) 
         <div>
           <span className="location-label">Koordinat perkiraan (privat)</span>
           <span className="mono">
-            {hasCoords ? `${data.latitude!.toFixed(6)}, ${data.longitude!.toFixed(6)}` : "Belum tersimpan"}
+            {hasCoords
+              ? `${data.latitude!.toFixed(6)}, ${data.longitude!.toFixed(6)}`
+              : "Belum tersimpan"}
           </span>
-          {hasCoords && <MapLinks latitude={data.latitude!} longitude={data.longitude!} label="lokasi tersimpan" />}
+          {hasCoords && (
+            <MapLinks
+              latitude={data.latitude!}
+              longitude={data.longitude!}
+              label="lokasi tersimpan"
+            />
+          )}
         </div>
         <div>
           <span className="location-label">Alamat rinci (privat)</span>
@@ -268,7 +297,12 @@ export default function LocationCard({ initial }: { initial: LocationInitial }) 
                 maxLength={5}
                 autoComplete="postal-code"
                 value={form.postalCode}
-                onChange={(e) => field("postalCode", e.target.value.replace(/[^0-9]/g, "").slice(0, 5))}
+                onChange={(e) =>
+                  field(
+                    "postalCode",
+                    e.target.value.replace(/[^0-9]/g, "").slice(0, 5),
+                  )
+                }
               />
             </label>
           </div>
@@ -287,8 +321,9 @@ export default function LocationCard({ initial }: { initial: LocationInitial }) 
             />
           </label>
           <p className="helper">
-            Nama jalan, nomor rumah, kode pos, dan koordinat bersifat privat dan tidak ditampilkan ke pengguna lain.
-            Profil publik hanya menampilkan wilayah publik di atas.
+            Nama jalan, nomor rumah, kode pos, dan koordinat bersifat privat dan
+            tidak ditampilkan ke pengguna lain. Profil publik hanya menampilkan
+            wilayah publik di atas.
           </p>
         </fieldset>
 
@@ -305,10 +340,19 @@ export default function LocationCard({ initial }: { initial: LocationInitial }) 
 
         <div className="toolbar">
           <button className="btn" disabled={!!busy} aria-busy={busy === "save"}>
-            {busy === "save" ? <span className="btn-spinner" aria-hidden="true" /> : <Save size={16} aria-hidden="true" />}
+            {busy === "save" ? (
+              <span className="btn-spinner" aria-hidden="true" />
+            ) : (
+              <Save size={16} aria-hidden="true" />
+            )}
             {busy === "save" ? "Menyimpan…" : "Simpan alamat"}
           </button>
-          <button type="button" className="btn ghost" onClick={clear} disabled={!!busy}>
+          <button
+            type="button"
+            className="btn ghost"
+            onClick={clear}
+            disabled={!!busy}
+          >
             <Trash2 size={16} aria-hidden="true" />
             {busy === "clear" ? "Menghapus…" : "Hapus lokasi privat"}
           </button>

@@ -16,7 +16,12 @@ type Q = {
   category: string;
   distanceKm: number;
   returnDate: string;
-  requester: { username: string; displayName: string; trustScore: number; trustSample: number };
+  requester: {
+    username: string;
+    displayName: string;
+    trustScore: number;
+    trustSample: number;
+  };
 };
 
 export type MyQuestProp = {
@@ -68,7 +73,8 @@ export default function QuestList({
         if (j.needsLocation) setNeedsLocation(true);
       })
       .catch((e: unknown) => {
-        if (!cancelled) setError(e instanceof Error ? e.message : "Quest gagal dimuat.");
+        if (!cancelled)
+          setError(e instanceof Error ? e.message : "Quest gagal dimuat.");
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -84,7 +90,10 @@ export default function QuestList({
         <div>
           <span className="eyebrow">Radar lingkungan</span>
           <h1>Quest di sekitar</h1>
-          <p className="sub">Pilih radius dan kategori untuk melihat permintaan pinjam dari tetangga.</p>
+          <p className="sub">
+            Pilih radius dan kategori untuk melihat permintaan pinjam dari
+            tetangga.
+          </p>
         </div>
         <Link className="btn" href="/quests/new">
           <Plus size={16} aria-hidden="true" />
@@ -93,13 +102,20 @@ export default function QuestList({
       </div>
 
       {myQuests.length > 0 && (
-        <section id="quest-saya" className="stack" style={{ gap: 10, marginBottom: 22 }}>
+        <section
+          id="quest-saya"
+          className="stack"
+          style={{ gap: 10, marginBottom: 22 }}
+        >
           <div className="sectionhead">
             <h2>Quest saya</h2>
           </div>
           <div className="tx-list">
             {myQuests.map((q) => (
-              <QuestRow key={q.id} quest={{ ...q, returnDate: new Date(q.returnDate) }} />
+              <QuestRow
+                key={q.id}
+                quest={{ ...q, returnDate: new Date(q.returnDate) }}
+              />
             ))}
           </div>
         </section>
@@ -116,7 +132,9 @@ export default function QuestList({
                 <div className="tx-main">
                   <h3>{o.item.name}</h3>
                   <div className="tx-meta">
-                    <span>Untuk Quest: {o.quest.title || o.quest.itemName}</span>
+                    <span>
+                      Untuk Quest: {o.quest.title || o.quest.itemName}
+                    </span>
                     <span>Buka chat untuk diskusi dan titik kumpul</span>
                   </div>
                 </div>
@@ -146,7 +164,12 @@ export default function QuestList({
         </div>
         <div className="filter-row" role="group" aria-label="Kategori Quest">
           <span className="filter-label">Kategori</span>
-          <button type="button" className="chipbtn" aria-pressed={category === ""} onClick={() => setCategory("")}>
+          <button
+            type="button"
+            className="chipbtn"
+            aria-pressed={category === ""}
+            onClick={() => setCategory("")}
+          >
             Semua
           </button>
           {CATEGORIES.map((c) => (
@@ -172,8 +195,16 @@ export default function QuestList({
           <Skeleton variant="card" count={6} />
         </>
       ) : error ? (
-        <EmptyState icon={RefreshCw} title="Quest gagal dimuat" description={error}>
-          <button type="button" className="btn" onClick={() => setReload((n) => n + 1)}>
+        <EmptyState
+          icon={RefreshCw}
+          title="Quest gagal dimuat"
+          description={error}
+        >
+          <button
+            type="button"
+            className="btn"
+            onClick={() => setReload((n) => n + 1)}
+          >
             Coba lagi
           </button>
         </EmptyState>
@@ -190,7 +221,8 @@ export default function QuestList({
       ) : qs.length ? (
         <>
           <p className="small" style={{ marginBottom: 12 }}>
-            <span className="mono">{qs.length}</span> Quest ditemukan dalam radius <span className="mono">{radius} km</span>.
+            <span className="mono">{qs.length}</span> Quest ditemukan dalam
+            radius <span className="mono">{radius} km</span>.
           </p>
           <div className="quest-grid">
             {qs.map((q) => (

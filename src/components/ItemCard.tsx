@@ -18,7 +18,12 @@ export default function ItemCard({ item }: { item: ItemCardData }) {
       <div className="item-media">
         {item.imageId ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={`/api/item-images/${item.imageId}`} alt={item.name} loading="lazy" decoding="async" />
+          <img
+            src={`/api/item-images/${item.imageId}`}
+            alt={item.name}
+            loading="lazy"
+            decoding="async"
+          />
         ) : (
           <ImageOff size={28} aria-hidden="true" />
         )}

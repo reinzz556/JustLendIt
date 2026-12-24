@@ -1,21 +1,21 @@
 # Just Lend It
 
-**Borrow Nearby. Share Freely.** A neighborhood lending community built with Next.js, TypeScript, Prisma, and local SQLite.
+**Pinjam dari Tetangga. Berbagi dengan Bebas.** Komunitas pinjam-meminjam lingkungan yang dibangun dengan Next.js, TypeScript, Prisma, dan SQLite lokal.
 
-## Current implementation
+## Implementasi saat ini
 
-- Email/password registration, emailed OTP verification, login/logout, password reset, server-backed sessions, and SQLite-backed throttling.
-- Editable profile and privacy controls, browser-consent location, radius preferences, public profile, and private coordinates.
-- Item create/list/archive/availability, validated raster uploads re-encoded to WebP, and item history.
-- Quest creation/discovery by Haversine radius, conditional atomic claim, lender item matching, owner acceptance/rejection, handover confirmation by both parties, return request/confirmation, disputes, event history, internal notifications, and a basic admin moderation view with audit records.
-- Separate backend ledgers for Peminjam Handal and Peminjamkan Handal. Trust score and a limited internal late-return flag are described in [docs/TRUST-SYSTEM.md](docs/TRUST-SYSTEM.md).
-- Private `/api/health`, security response headers, local backups, and PM2 configs for the app and backup worker.
+- Registrasi email/kata sandi, verifikasi OTP lewat email, masuk/keluar, atur ulang kata sandi, sesi berbasis server, dan pembatasan laju berbasis SQLite.
+- Profil yang dapat diedit dan kontrol privasi, lokasi dengan persetujuan browser, preferensi radius, profil publik, dan koordinat privat.
+- Pembuatan/daftar/arsip/ketersediaan barang, unggahan raster tervalidasi yang dienkode ulang ke WebP, dan riwayat barang.
+- Pembuatan/penemuan Quest berdasarkan radius Haversine, klaim atomik bersyarat, pencocokan barang oleh peminjam, penerimaan/penolakan oleh pemilik, konfirmasi serah terima oleh kedua pihak, permintaan/konfirmasi pengembalian, permasalahan, riwayat kejadian, notifikasi internal, dan tampilan moderasi admin dasar dengan catatan audit.
+- Buku besar terpisah untuk Peminjam Handal dan Peminjamkan Handal. Skor kepercayaan dan penanda keterlambatan internal yang terbatas dijelaskan di [docs/TRUST-SYSTEM.md](docs/TRUST-SYSTEM.md).
+- Endpoint `/api/health` privat, header keamanan respons, cadangan lokal, dan konfigurasi PM2 untuk aplikasi serta worker cadangan.
 
-Still incomplete: automated end-to-end/integration and race tests; admin bootstrap and full user/item/Quest moderation screens; report/block UI; review flow; verified-dispute policy and risk appeal/correction; private messaging and agreed handover location; outbound email notifications beyond OTP; deployment verification on the VPS/domain; off-server backup and recovery verification. The landing page has no generated stats. The dashboard now reads signed-in account data from SQLite.
+Belum lengkap: tes otomatis end-to-end/integrasi dan balapan; bootstrap admin dan layar moderasi pengguna/barang/Quest yang lengkap; UI lapor/blokir; alur ulasan; kebijakan permasalahan terverifikasi serta banding/koreksi risiko; pesan pribadi dan lokasi serah terima yang disepakati; notifikasi email keluar selain OTP; verifikasi deployment di VPS/domain; verifikasi cadangan luar server dan pemulihan. Halaman landing tidak memuat statistik buatan. Dashboard kini membaca data akun yang masuk dari SQLite.
 
-## Local development
+## Pengembangan lokal
 
-Requires Node.js 20+, npm, Python 3, and a local writable filesystem.
+Membutuhkan Node.js 20+, npm, Python 3, dan sistem berkas lokal yang dapat ditulis.
 
 ```bash
 npm ci
@@ -26,11 +26,11 @@ npx prisma migrate deploy
 npm run dev
 ```
 
-Local development may use Next's default development port. Production must use port **5066** and `npm run start:prod` or the provided PM2 ecosystem. Do not start a second listener if 5066 is already occupied.
+Pengembangan lokal boleh memakai port pengembangan bawaan Next. Produksi wajib memakai port **5066** dan `npm run start:prod` atau ekosistem PM2 yang disediakan. Jangan jalankan listener kedua jika 5066 sudah dipakai.
 
-## Environment
+## Lingkungan
 
-Set a random `AUTH_SECRET` at least 32 characters long and set SMTP password privately. Do not commit `.env`.
+Setel `AUTH_SECRET` acak minimal 32 karakter dan isi kata sandi SMTP secara privat. Jangan commit `.env`.
 
 ```dotenv
 DATABASE_URL="file:./data/justlendit.db"
@@ -46,19 +46,19 @@ PORT="5066"
 NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=""
 ```
 
-The documented mailbox uses implicit SSL/TLS on port 465. Google Maps is optional and not required to run the app. Prisma resolves `file:./data/justlendit.db` relative to `prisma/schema.prisma`, so the actual file is `prisma/data/justlendit.db`. Keep that path persistent.
+Kotak surat yang didokumentasikan memakai SSL/TLS implisit pada port 465. Google Maps bersifat opsional dan tidak diperlukan untuk menjalankan aplikasi. Prisma menyelesaikan `file:./data/justlendit.db` relatif terhadap `prisma/schema.prisma`, jadi file sebenarnya ada di `prisma/data/justlendit.db`. Pertahankan jalur tersebut agar tetap persisten.
 
-## Database and migrations
+## Database dan migrasi
 
-Migrations are under `prisma/migrations`. Check with `npx prisma migrate status`; deploy existing migrations with `npx prisma migrate deploy`. Do not run `migrate reset` on a database with user data. Current local migrations: auth/OTP/session schema, product core/privacy schema, and transaction event idempotency.
+Migrasi ada di `prisma/migrations`. Periksa dengan `npx prisma migrate status`; terapkan migrasi yang ada dengan `npx prisma migrate deploy`. Jangan jalankan `migrate reset` pada database yang berisi data pengguna. Migrasi lokal saat ini: skema auth/OTP/sesi, skema inti/privasi produk, dan idempotensi kejadian transaksi.
 
-## Admin bootstrap
+## Bootstrap admin
 
-The first admin is `official@ryuu-dev.my.id`. Create/promote it only through the explicit command, with a private temporary password:
+Admin pertama adalah `official@ryuu-dev.my.id`. Buat/angkat admin hanya lewat perintah eksplisit dengan kata sandi sementara yang privat:
 
-Run `npm run admin:bootstrap` in a private terminal; it prompts for a password without echoing it. The password must be at least 16 characters. The script refuses to bootstrap an already active admin. Do not put the password in source, shell history, or README.
+Jalankan `npm run admin:bootstrap` di terminal privat; perintah ini meminta kata sandi tanpa menampilkannya. Kata sandi minimal 16 karakter. Skrip menolak bootstrap ulang untuk admin yang sudah aktif. Jangan menaruh kata sandi di sumber, riwayat shell, atau README.
 
-## Testing and build
+## Pengujian dan build
 
 ```bash
 npm test
@@ -68,13 +68,13 @@ npm run build
 npm audit --omit=dev
 ```
 
-Current automated tests cover OTP primitives and Haversine distance only. Unauthenticated route checks returned 401 for user data APIs and 403 for the admin API. They do not yet cover the listed auth, claim-race, transaction, admin, or browser-to-inbox scenarios. A live SMTP delivery was accepted by the mail server; inbox placement depends on SPF/DKIM/DMARC and provider reputation. `npm audit` still reports high advisories in Prisma 6 CLI transitive dependencies; the automatic fix requires a Prisma major upgrade and was not forced.
+Tes otomatis saat ini hanya mencakup primitif OTP dan jarak Haversine. Pemeriksaan rute tanpa autentikasi mengembalikan 401 untuk API data pengguna dan 403 untuk API admin. Tes belum mencakup skenario auth, balapan klaim, transaksi, admin, atau browser-ke-kotak masuk yang tercantum. Pengiriman SMTP langsung diterima oleh server email; penempatan di kotak masuk bergantung pada SPF/DKIM/DMARC dan reputasi penyedia. `npm audit` masih melaporkan peringatan tinggi pada dependensi transitif CLI Prisma 6; perbaikan otomatis memerlukan peningkatan major Prisma dan tidak dipaksakan.
 
-## Storage and backups
+## Penyimpanan dan cadangan
 
-Uploads are limited to JPEG/PNG/WebP signatures, 5 MB each, four photos per item, randomized names, WebP re-encoding, and storage outside `public/`. Keep `storage/` persistent.
+Unggahan dibatasi pada tanda tangan JPEG/PNG/WebP, 5 MB per berkas, empat foto per barang, nama acak, enkode ulang WebP, dan penyimpanan di luar `public/`. Pertahankan `storage/` agar persisten.
 
-The backup worker is configured for SQLite online backups every six hours, storage archives daily, and local rotation under `/var/backups/just-lend-it` (28 DB snapshots, 7 storage archives, 4 weekly copies). Configure that directory on persistent storage with restricted permissions. Local backup is not off-server protection.
+Worker cadangan dikonfigurasi untuk cadangan online SQLite setiap enam jam, arsip penyimpanan harian, dan rotasi lokal di `/var/backups/just-lend-it` (28 snapshot DB, 7 arsip penyimpanan, 4 salinan mingguan). Konfigurasikan direktori itu pada penyimpanan persisten dengan izin terbatas. Cadangan lokal bukan perlindungan luar server.
 
 ```bash
 npm run backup
@@ -82,11 +82,11 @@ npm run backup:verify
 npm run backup:restore -- --confirm --target /new/path/db.sqlite3 --storage-target /new/path/storage
 ```
 
-Restore requires explicit confirmation and new targets; it refuses to overwrite existing targets. A local restore to staging was integrity-checked. Production/off-server recovery has not been verified. See [docs/BACKUP.md](docs/BACKUP.md).
+Pemulihan memerlukan konfirmasi eksplisit dan target baru; perintah ini menolak menimpa target yang sudah ada. Pemulihan lokal ke lingkungan staging sudah diperiksa integritasnya. Pemulihan produksi/luar server belum diverifikasi. Lihat [docs/BACKUP.md](docs/BACKUP.md).
 
-## Production deployment
+## Deployment produksi
 
-Production target is `https://justlendit.ryuu-dev.my.id`, Ubuntu 24.04, PM2, and port `5066`. The app binds to `0.0.0.0:5066`. `ecosystem.config.cjs` defines `just-lend-it` and `just-lend-it-backups`.
+Target produksi adalah `https://justlendit.ryuu-dev.my.id`, Ubuntu 24.04, PM2, dan port `5066`. Aplikasi mengikat ke `0.0.0.0:5066`. `ecosystem.config.cjs` mendefinisikan `just-lend-it` dan `just-lend-it-backups`.
 
 ```bash
 npm ci
@@ -100,4 +100,4 @@ curl -fsS http://127.0.0.1:5066/api/health
 pm2 save
 ```
 
-Do not change parent Nginx, SSL, DNS, or reverse proxy. Check port ownership before startup. This deployment was started with PM2 on 2026-12-23. Local and HTTPS domain health endpoints returned healthy, and the app listens on `0.0.0.0:5066`. Parent infrastructure was not modified. This does not verify every product workflow or reboot recovery; full integration coverage and moderation/risk features remain incomplete. Follow [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/SECURITY.md](docs/SECURITY.md), [docs/TRANSACTION-FLOW.md](docs/TRANSACTION-FLOW.md), and [docs/TRUST-SYSTEM.md](docs/TRUST-SYSTEM.md).
+Jangan mengubah Nginx induk, SSL, DNS, atau reverse proxy. Periksa kepemilikan port sebelum mulai. Deployment ini dimulai dengan PM2 pada 2026-12-23. Endpoint kesehatan lokal dan domain HTTPS mengembalikan status sehat, dan aplikasi mendengarkan di `0.0.0.0:5066`. Infrastruktur induk tidak diubah. Ini tidak memverifikasi setiap alur produk atau pemulihan setelah reboot; cakupan integrasi penuh serta fitur moderasi/risiko masih belum lengkap. Ikuti [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/SECURITY.md](docs/SECURITY.md), [docs/TRANSACTION-FLOW.md](docs/TRANSACTION-FLOW.md), dan [docs/TRUST-SYSTEM.md](docs/TRUST-SYSTEM.md).

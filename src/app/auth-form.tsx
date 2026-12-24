@@ -38,7 +38,11 @@ const COPY = {
   },
 };
 
-export default function AuthForm({ mode }: { mode: "register" | "login" | "verify" | "forgot" | "reset" }) {
+export default function AuthForm({
+  mode,
+}: {
+  mode: "register" | "login" | "verify" | "forgot" | "reset";
+}) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -70,7 +74,8 @@ export default function AuthForm({ mode }: { mode: "register" | "login" | "verif
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || "Permintaan gagal.");
       setMessage(j.message || "Selesai.");
-      if (mode === "register") location.href = `/verify-email?email=${encodeURIComponent(String(body.email))}`;
+      if (mode === "register")
+        location.href = `/verify-email?email=${encodeURIComponent(String(body.email))}`;
       if (mode === "login") location.href = "/dashboard";
       if (mode === "reset") location.href = "/login";
     } catch (err) {
@@ -109,7 +114,16 @@ export default function AuthForm({ mode }: { mode: "register" | "login" | "verif
           </span>
           Just Lend It
         </Link>
-        <Link className="link" href="/" style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44 }}>
+        <Link
+          className="link"
+          href="/"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 6,
+            minHeight: 44,
+          }}
+        >
           <ArrowLeft size={15} aria-hidden="true" />
           Beranda
         </Link>
@@ -125,22 +139,45 @@ export default function AuthForm({ mode }: { mode: "register" | "login" | "verif
               <>
                 <label>
                   Nama lengkap
-                  <input required name="name" minLength={2} maxLength={100} autoComplete="name" />
+                  <input
+                    required
+                    name="name"
+                    minLength={2}
+                    maxLength={100}
+                    autoComplete="name"
+                  />
                 </label>
                 <label>
                   Username
-                  <input required name="username" pattern="[a-zA-Z0-9_]{3,24}" autoComplete="username" />
+                  <input
+                    required
+                    name="username"
+                    pattern="[a-zA-Z0-9_]{3,24}"
+                    autoComplete="username"
+                  />
                 </label>
                 <label>
                   Email
-                  <input required type="email" name="email" autoComplete="email" inputMode="email" />
+                  <input
+                    required
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    inputMode="email"
+                  />
                 </label>
               </>
             )}
             {(mode === "login" || mode === "forgot") && (
               <label>
                 Email
-                <input required type="email" name="email" autoComplete="email" inputMode="email" />
+                <input
+                  required
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  inputMode="email"
+                />
               </label>
             )}
             {(mode === "verify" || mode === "reset") && (
@@ -179,14 +216,22 @@ export default function AuthForm({ mode }: { mode: "register" | "login" | "verif
                   type="password"
                   name="password"
                   minLength={8}
-                  autoComplete={mode === "login" ? "current-password" : "new-password"}
+                  autoComplete={
+                    mode === "login" ? "current-password" : "new-password"
+                  }
                 />
               </label>
             )}
             {mode === "register" && (
               <label>
                 Ulangi kata sandi
-                <input required type="password" name="confirmPassword" minLength={8} autoComplete="new-password" />
+                <input
+                  required
+                  type="password"
+                  name="confirmPassword"
+                  minLength={8}
+                  autoComplete="new-password"
+                />
               </label>
             )}
             {mode === "register" && (
@@ -198,7 +243,11 @@ export default function AuthForm({ mode }: { mode: "register" | "login" | "verif
                     Syarat dan Ketentuan
                   </Link>{" "}
                   serta{" "}
-                  <Link href="/privacy" target="_blank" rel="noopener noreferrer">
+                  <Link
+                    href="/privacy"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     Kebijakan Privasi
                   </Link>{" "}
                   Just Lend It.
@@ -240,7 +289,12 @@ export default function AuthForm({ mode }: { mode: "register" | "login" | "verif
           </form>
 
           {mode === "verify" && (
-            <button type="button" className="textbutton" onClick={resend} disabled={resendBusy}>
+            <button
+              type="button"
+              className="textbutton"
+              onClick={resend}
+              disabled={resendBusy}
+            >
               {resendBusy ? "Mengirim ulang…" : "Kirim ulang kode"}
             </button>
           )}
@@ -265,10 +319,13 @@ export default function AuthForm({ mode }: { mode: "register" | "login" | "verif
 
         <aside className="auth-panel" aria-label="Ilustrasi radar lingkungan">
           <span className="eyebrow">Jaringan tetangga</span>
-          <h2 style={{ fontSize: 22, textAlign: "center" }}>Berbagi di sekitar, dengan konfirmasi dua pihak.</h2>
+          <h2 style={{ fontSize: 22, textAlign: "center" }}>
+            Berbagi di sekitar, dengan konfirmasi dua pihak.
+          </h2>
           <Radar variant="decor" />
           <p className="small" style={{ textAlign: "center" }}>
-            Pin pada radar hanya ilustrasi. Lokasi aslimu tidak pernah ditampilkan ke pengguna lain.
+            Pin pada radar hanya ilustrasi. Lokasi aslimu tidak pernah
+            ditampilkan ke pengguna lain.
           </p>
         </aside>
       </div>

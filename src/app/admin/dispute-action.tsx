@@ -2,7 +2,13 @@
 
 import { useState } from "react";
 
-export default function DisputeAction({ id, borrowedPhase }: { id: string; borrowedPhase: boolean }) {
+export default function DisputeAction({
+  id,
+  borrowedPhase,
+}: {
+  id: string;
+  borrowedPhase: boolean;
+}) {
   const [busy, setBusy] = useState(false);
 
   async function resolve(action: "CONTINUE" | "FORCE_RETURN") {
@@ -27,10 +33,15 @@ export default function DisputeAction({ id, borrowedPhase }: { id: string; borro
         body: JSON.stringify({ action, reason }),
       });
       const j = await r.json();
-      if (!r.ok) throw new Error(j.error || "Keputusan permasalahan gagal disimpan.");
+      if (!r.ok)
+        throw new Error(j.error || "Keputusan permasalahan gagal disimpan.");
       location.reload();
     } catch (e) {
-      alert(e instanceof Error ? e.message : "Keputusan permasalahan gagal disimpan.");
+      alert(
+        e instanceof Error
+          ? e.message
+          : "Keputusan permasalahan gagal disimpan.",
+      );
     } finally {
       setBusy(false);
     }
@@ -38,11 +49,25 @@ export default function DisputeAction({ id, borrowedPhase }: { id: string; borro
 
   return (
     <div className="toolbar">
-      <button type="button" className="btn" disabled={busy} onClick={() => resolve("CONTINUE")}>
+      <button
+        type="button"
+        className="btn"
+        disabled={busy}
+        onClick={() => resolve("CONTINUE")}
+      >
         {busy ? "Memproses…" : "Izinkan lanjut"}
       </button>
-      <button type="button" className="btn coral" disabled={busy} onClick={() => resolve("FORCE_RETURN")}>
-        {busy ? "Memproses…" : borrowedPhase ? "Paksa kembalikan" : "Batalkan transaksi"}
+      <button
+        type="button"
+        className="btn coral"
+        disabled={busy}
+        onClick={() => resolve("FORCE_RETURN")}
+      >
+        {busy
+          ? "Memproses…"
+          : borrowedPhase
+            ? "Paksa kembalikan"
+            : "Batalkan transaksi"}
       </button>
     </div>
   );

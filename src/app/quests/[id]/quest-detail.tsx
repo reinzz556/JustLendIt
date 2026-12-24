@@ -20,7 +20,12 @@ type D = {
     returnDate: string;
     status: string;
     distanceKm: number | null;
-    requester: { username: string; displayName: string; trustScore: number; trustSample: number };
+    requester: {
+      username: string;
+      displayName: string;
+      trustScore: number;
+      trustSample: number;
+    };
     claim?: {
       id: string;
       lenderId: string;
@@ -37,7 +42,11 @@ type D = {
 };
 
 function formatDate(value: string) {
-  return new Date(value).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+  return new Date(value).toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 }
 
 export default function QuestDetail({ id }: { id: string }) {
@@ -55,7 +64,11 @@ export default function QuestDetail({ id }: { id: string }) {
       if (!j.quest.isRequester && !j.quest.claim) {
         const ir = await fetch("/api/items");
         const ij = await ir.json();
-        setItems((ij.items || []).filter((x: { status: string }) => x.status === "AVAILABLE"));
+        setItems(
+          (ij.items || []).filter(
+            (x: { status: string }) => x.status === "AVAILABLE",
+          ),
+        );
       }
     } else setMsg(j.error);
   }
@@ -105,7 +118,8 @@ export default function QuestDetail({ id }: { id: string }) {
   const canClaim = !q.isRequester && !q.claim && q.status === "OPEN";
   const canChat = Boolean(q.claim && (q.isRequester || q.isLender));
   const canCancel = q.isRequester && ["OPEN", "CLAIMED"].includes(q.status);
-  const hasActions = canClaim || canChat || canCancel || Boolean(q.transactionId);
+  const hasActions =
+    canClaim || canChat || canCancel || Boolean(q.transactionId);
 
   return (
     <div className="detail-grid">
@@ -130,7 +144,9 @@ export default function QuestDetail({ id }: { id: string }) {
               {q.requester.displayName}
             </Link>{" "}
             ·{" "}
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+            <span
+              style={{ display: "inline-flex", alignItems: "center", gap: 4 }}
+            >
               <UserRound size={13} aria-hidden="true" />
               {q.requester.trustSample
                 ? `Kepercayaan ${Math.round(q.requester.trustScore)}/100`
@@ -142,7 +158,10 @@ export default function QuestDetail({ id }: { id: string }) {
             <span className="label">Alasan meminjam</span>
             <span>{q.reason}</span>
           </div>
-          <p className="small mono" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+          <p
+            className="small mono"
+            style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+          >
             <CalendarDays size={14} aria-hidden="true" />
             {formatDate(q.startDate)} sampai {formatDate(q.returnDate)}
           </p>
@@ -152,7 +171,9 @@ export default function QuestDetail({ id }: { id: string }) {
               <span style={{ fontWeight: 600 }}>{q.claim.item.name}</span>
               <StatusBadge status={q.claim.status} kind="claim" />
               {q.claim.status === "REJECTED" && q.claim.rejectionReason && (
-                <span className="small">Alasan penolakan: {q.claim.rejectionReason}</span>
+                <span className="small">
+                  Alasan penolakan: {q.claim.rejectionReason}
+                </span>
               )}
             </div>
           )}
@@ -170,12 +191,17 @@ export default function QuestDetail({ id }: { id: string }) {
             <h2>Aksi</h2>
             {canClaim && (
               <>
-                <p className="small">Pilih salah satu barang tersedia milikmu untuk ditawarkan.</p>
+                <p className="small">
+                  Pilih salah satu barang tersedia milikmu untuk ditawarkan.
+                </p>
                 {items.length ? (
                   <>
                     <label className="select-inline">
                       <span className="small">Barang tersedia</span>
-                      <select value={sel} onChange={(e) => setSel(e.target.value)}>
+                      <select
+                        value={sel}
+                        onChange={(e) => setSel(e.target.value)}
+                      >
                         <option value="">Pilih barang tersedia</option>
                         {items.map((i) => (
                           <option key={i.id} value={i.id}>
@@ -187,14 +213,18 @@ export default function QuestDetail({ id }: { id: string }) {
                     <button
                       className="btn block"
                       disabled={busy || !sel}
-                      onClick={() => act(`/api/quests/${id}/claim`, { itemId: sel })}
+                      onClick={() =>
+                        act(`/api/quests/${id}/claim`, { itemId: sel })
+                      }
                     >
                       {busy ? "Memproses…" : "Ambil Quest"}
                     </button>
                   </>
                 ) : (
                   <>
-                    <p className="small">Belum ada barang tersedia di akunmu.</p>
+                    <p className="small">
+                      Belum ada barang tersedia di akunmu.
+                    </p>
                     <Link className="btn secondary block" href="/items/new">
                       Tambah barang
                     </Link>
@@ -210,12 +240,17 @@ export default function QuestDetail({ id }: { id: string }) {
                     : "Lanjutkan diskusi barang dan titik kumpul di halaman chat."}
                 </p>
                 <Link className="btn block" href={`/chat/${q.claim.id}`}>
-                  {q.isRequester && q.claim.status === "PENDING" ? "Buka chat & tinjau tawaran" : "Buka chat"}
+                  {q.isRequester && q.claim.status === "PENDING"
+                    ? "Buka chat & tinjau tawaran"
+                    : "Buka chat"}
                 </Link>
               </>
             )}
             {q.transactionId && (
-              <Link className="btn block" href={`/transactions/${q.transactionId}`}>
+              <Link
+                className="btn block"
+                href={`/transactions/${q.transactionId}`}
+              >
                 Buka transaksi
               </Link>
             )}
@@ -230,7 +265,10 @@ export default function QuestDetail({ id }: { id: string }) {
         {canCancel && (
           <div className="action-panel danger-zone">
             <h2>Batalkan Quest</h2>
-            <p className="small">Quest yang dibatalkan tidak bisa dikembalikan. Tawaran barang yang menunggu akan dilepas.</p>
+            <p className="small">
+              Quest yang dibatalkan tidak bisa dikembalikan. Tawaran barang yang
+              menunggu akan dilepas.
+            </p>
             <button
               className="btn coral block"
               disabled={busy}
@@ -247,7 +285,6 @@ export default function QuestDetail({ id }: { id: string }) {
             )}
           </div>
         )}
-
       </aside>
     </div>
   );

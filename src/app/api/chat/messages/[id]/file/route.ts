@@ -5,10 +5,18 @@ import { currentUser } from "@/lib/security";
 import { chatAbsolutePath } from "@/lib/chat-storage";
 
 function safeHeaderName(name: string) {
-  return name.replace(/[^\x20-\x7e]/g, "_").replace(/["\\\r\n]/g, "_").slice(0, 120) || "berkas";
+  return (
+    name
+      .replace(/[^\x20-\x7e]/g, "_")
+      .replace(/["\\\r\n]/g, "_")
+      .slice(0, 120) || "berkas"
+  );
 }
 
-export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(
+  _req: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
   const u = await currentUser();
   if (!u) return new NextResponse(null, { status: 401 });
   const { id } = await params;
@@ -19,7 +27,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       filePath: true,
       fileName: true,
       mimeType: true,
-      claim: { select: { lenderId: true, quest: { select: { requesterId: true } } } },
+      claim: {
+        select: { lenderId: true, quest: { select: { requesterId: true } } },
+      },
     },
   });
   if (!msg || !msg.filePath) return new NextResponse(null, { status: 404 });

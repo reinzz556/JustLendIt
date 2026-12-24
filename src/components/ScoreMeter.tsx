@@ -9,7 +9,8 @@ export default function ScoreMeter({
   sample?: number;
   note?: string;
 }) {
-  const hasData = typeof value === "number" && Number.isFinite(value) && (sample ?? 0) > 0;
+  const hasData =
+    typeof value === "number" && Number.isFinite(value) && (sample ?? 0) > 0;
   if (!hasData) {
     return (
       <div className="meter meter-empty">
@@ -18,7 +19,9 @@ export default function ScoreMeter({
           <span className="meter-value">Data belum cukup</span>
         </div>
         <div className="meter-track" aria-hidden="true" />
-        <span className="meter-note">{note || "Belum ada transaksi dinilai."}</span>
+        <span className="meter-note">
+          {note || "Belum ada transaksi dinilai."}
+        </span>
       </div>
     );
   }
@@ -42,7 +45,9 @@ export default function ScoreMeter({
       >
         <div className="meter-fill" style={{ width: `${clamped}%` }} />
       </div>
-      <span className="meter-note">{note || `${sample} transaksi dinilai`}</span>
+      <span className="meter-note">
+        {note || `${sample} transaksi dinilai`}
+      </span>
     </div>
   );
 }

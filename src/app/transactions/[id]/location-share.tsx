@@ -79,22 +79,36 @@ export default function LocationShare({
                 })
               : "-"}
           </span>
-          <MapLinks latitude={latitude} longitude={longitude} label="lokasi saya" />
+          <MapLinks
+            latitude={latitude}
+            longitude={longitude}
+            label="lokasi saya"
+          />
         </>
       ) : (
         <span>Belum ada lokasi yang dibagikan.</span>
       )}
       <span className="small">
-        Lokasi ini hanya dilihat pengelola saat meninjau permasalahan dan tidak ditampilkan ke pengguna lain.
+        Lokasi ini hanya dilihat pengelola saat meninjau permasalahan dan tidak
+        ditampilkan ke pengguna lain.
       </span>
       {error && (
         <p className="formerror" role="alert" aria-live="assertive">
           {error}
         </p>
       )}
-      <button type="button" className="btn secondary" disabled={busy} onClick={share}>
+      <button
+        type="button"
+        className="btn secondary"
+        disabled={busy}
+        onClick={share}
+      >
         <MapPin size={15} aria-hidden="true" />
-        {busy ? "Mengambil lokasi…" : hasLocation ? "Perbarui lokasi terakhir" : "Kirim lokasi terakhir"}
+        {busy
+          ? "Mengambil lokasi…"
+          : hasLocation
+            ? "Perbarui lokasi terakhir"
+            : "Kirim lokasi terakhir"}
       </button>
     </div>
   );

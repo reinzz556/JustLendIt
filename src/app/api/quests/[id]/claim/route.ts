@@ -4,20 +4,43 @@ import { db } from "@/lib/db";
 import { currentUser } from "@/lib/security";
 import { distanceKm } from "@/lib/geo";
 
-export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function POST(
+  req: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
   const u = await currentUser();
-  if (!u) return NextResponse.json({ error: "Silakan masuk kembali." }, { status: 401 });
+  if (!u)
+    return NextResponse.json(
+      { error: "Silakan masuk kembali." },
+      { status: 401 },
+    );
   const { id } = await params;
   try {
-    const { itemId } = z.object({ itemId: z.string().min(1) }).parse(await req.json());
+    const { itemId } = z
+      .object({ itemId: z.string().min(1) })
+      .parse(await req.json());
     const quest = await db.quest.findUnique({ where: { id } });
     const item = await db.item.findFirst({
-      where: { id: itemId, ownerId: u.id, status: "AVAILABLE", availability: true },
+      where: {
+        id: itemId,
+        ownerId: u.id,
+        status: "AVAILABLE",
+        availability: true,
+      },
     });
-    if (!quest || !item) return NextResponse.json({ error: "Quest atau barang tidak tersedia." }, { status: 404 });
+    if (!quest || !item)
+      return NextResponse.json(
+        { error: "Quest atau barang tidak tersedia." },
+        { status: 404 },
+      );
     if (quest.requesterId === u.id)
-      return NextResponse.json({ error: "Quest milik sendiri tidak dapat diambil." }, { status: 403 });
-    const days = Math.ceil((quest.returnDate.getTime() - quest.startDate.getTime()) / 86400000);
+      return NextResponse.json(
+        { error: "Quest milik sendiri tidak dapat diambil." },
+        { status: 403 },
+      );
+    const days = Math.ceil(
+      (quest.returnDate.getTime() - quest.startDate.getTime()) / 86400000,
+    );
     const distance = distanceKm(
       { latitude: quest.latitude, longitude: quest.longitude },
       { latitude: item.latitude, longitude: item.longitude },
@@ -28,7 +51,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       distance > Math.min(quest.radiusKm, item.radiusKm) ||
       item.category.toLowerCase() !== quest.category.toLowerCase()
     ) {
-      return NextResponse.json({ error: "Barang tidak cocok dengan jarak, kategori, atau durasi Quest." }, { status: 409 });
+      return NextResponse.json(
+        {
+          error:
+            "Barang tidak cocok dengan jarak, kategori, atau durasi Quest.",
+        },
+        { status: 409 },
+      );
     }
     let claimId = "";
     try {
@@ -39,7 +68,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         });
         if (!q.count) throw new Error("CLAIMED");
         const i = await tx.item.updateMany({
-          where: { id: itemId, ownerId: u.id, status: "AVAILABLE", availability: true },
+          where: {
+            id: itemId,
+            ownerId: u.id,
+            status: "AVAILABLE",
+            availability: true,
+          },
           data: { status: "RESERVED" },
         });
         if (!i.count) throw new Error("ITEM_TAKEN");
@@ -76,10 +110,18 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         { status: 409 },
       );
     }
-    return NextResponse.json({ ok: true, status: "CLAIMED", claimId, chatUrl: `/chat/${claimId}` }, { status: 201 });
+    return NextResponse.json(
+      { ok: true, status: "CLAIMED", claimId, chatUrl: `/chat/${claimId}` },
+      { status: 201 },
+    );
   } catch (e) {
     return NextResponse.json(
-      { error: e instanceof z.ZodError ? "Periksa data tawaran." : "Tawaran tidak dapat dikirim." },
+      {
+        error:
+          e instanceof z.ZodError
+            ? "Periksa data tawaran."
+            : "Tawaran tidak dapat dikirim.",
+      },
       { status: 400 },
     );
   }

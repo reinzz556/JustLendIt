@@ -19,7 +19,11 @@ const NOTIF_LINKS: Record<string, { href: string; label: string }> = {
 export default async function Notifications() {
   const u = await currentUser();
   if (!u) redirect("/login");
-  const rows = await db.notification.findMany({ where: { userId: u.id }, orderBy: { createdAt: "desc" }, take: 50 });
+  const rows = await db.notification.findMany({
+    where: { userId: u.id },
+    orderBy: { createdAt: "desc" },
+    take: 50,
+  });
   return (
     <>
       <AppHeader active="notifications" role={u.role} />
@@ -28,7 +32,9 @@ export default async function Notifications() {
           <div>
             <span className="eyebrow">Kotak masuk</span>
             <h1>Notifikasi</h1>
-            <p className="sub">Kabar terbaru tentang Quest dan transaksi yang melibatkanmu.</p>
+            <p className="sub">
+              Kabar terbaru tentang Quest dan transaksi yang melibatkanmu.
+            </p>
           </div>
         </div>
         {rows.length ? (
@@ -36,10 +42,18 @@ export default async function Notifications() {
             {rows.map((n) => {
               const unread = !n.readAt;
               const target = n.link
-                ? { href: n.link, label: n.link.startsWith("/chat/") ? "Buka chat" : "Buka halaman" }
+                ? {
+                    href: n.link,
+                    label: n.link.startsWith("/chat/")
+                      ? "Buka chat"
+                      : "Buka halaman",
+                  }
                 : NOTIF_LINKS[n.type];
               return (
-                <article className={`notif${unread ? " unread" : ""}`} key={n.id}>
+                <article
+                  className={`notif${unread ? " unread" : ""}`}
+                  key={n.id}
+                >
                   <span className="notif-icon" aria-hidden="true">
                     {unread ? <BellRing size={18} /> : <Bell size={18} />}
                   </span>
@@ -60,7 +74,9 @@ export default async function Notifications() {
                     </div>
                     <p className="sub">{n.message}</p>
                     <div className="notif-meta">
-                      <span className="notif-time">{n.createdAt.toLocaleString("id-ID")}</span>
+                      <span className="notif-time">
+                        {n.createdAt.toLocaleString("id-ID")}
+                      </span>
                       {target && (
                         <Link className="link" href={target.href}>
                           {target.label} →
@@ -73,7 +89,11 @@ export default async function Notifications() {
             })}
           </div>
         ) : (
-          <EmptyState icon={Bell} title="Belum ada notifikasi" description="Kabar tentang Quest, tawaran, dan transaksi akan muncul di sini." />
+          <EmptyState
+            icon={Bell}
+            title="Belum ada notifikasi"
+            description="Kabar tentang Quest, tawaran, dan transaksi akan muncul di sini."
+          />
         )}
       </main>
     </>

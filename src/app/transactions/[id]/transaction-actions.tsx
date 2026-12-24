@@ -36,17 +36,29 @@ export default function TransactionActions({
     }
   }
 
-  const confirmations = events.filter((e) => e.eventType === "HANDOVER_CONFIRM").length;
-  const mineConfirmed = events.some((e) => e.eventType === "HANDOVER_CONFIRM" && e.isMine);
+  const confirmations = events.filter(
+    (e) => e.eventType === "HANDOVER_CONFIRM",
+  ).length;
+  const mineConfirmed = events.some(
+    (e) => e.eventType === "HANDOVER_CONFIRM" && e.isMine,
+  );
   const handoverStage = ["ACCEPTED", "MEETING_SCHEDULED"].includes(status);
   const canRequestReturn = role === "PEMINJAM" && status === "BORROWED";
-  const canConfirmReturn = role === "PEMINJAMKAN" && status === "RETURN_REQUESTED";
+  const canConfirmReturn =
+    role === "PEMINJAMKAN" && status === "RETURN_REQUESTED";
   const canDispute = !["COMPLETED", "DISPUTED", "CANCELLED"].includes(status);
   const hasPrimary = handoverStage || canRequestReturn || canConfirmReturn;
 
   function openDispute() {
-    if (!confirm("Buka permasalahan untuk transaksi ini? Tim komunitas akan meninjau laporanmu.")) return;
-    const description = prompt("Ceritakan kendalanya") || "Perlu bantuan menyelesaikan transaksi.";
+    if (
+      !confirm(
+        "Buka permasalahan untuk transaksi ini? Tim komunitas akan meninjau laporanmu.",
+      )
+    )
+      return;
+    const description =
+      prompt("Ceritakan kendalanya") ||
+      "Perlu bantuan menyelesaikan transaksi.";
     send("OPEN_DISPUTE", description);
   }
 
@@ -58,11 +70,14 @@ export default function TransactionActions({
           {handoverStage && (
             <>
               <p className="small">
-                Konfirmasi penyerahan: <span className="mono">{confirmations}/2</span>. Kedua pihak perlu mengonfirmasi barang
-                sudah diserahkan dan diterima.
+                Konfirmasi penyerahan:{" "}
+                <span className="mono">{confirmations}/2</span>. Kedua pihak
+                perlu mengonfirmasi barang sudah diserahkan dan diterima.
               </p>
               {mineConfirmed ? (
-                <p className="small">Kamu sudah konfirmasi. Menunggu konfirmasi pihak lain.</p>
+                <p className="small">
+                  Kamu sudah konfirmasi. Menunggu konfirmasi pihak lain.
+                </p>
               ) : (
                 <button
                   type="button"
@@ -73,14 +88,19 @@ export default function TransactionActions({
                 >
                   {busy && <span className="btn-spinner" aria-hidden="true" />}
                   <Check size={16} aria-hidden="true" />
-                  {busy ? "Memproses…" : "Konfirmasi barang diterima/diserahkan"}
+                  {busy
+                    ? "Memproses…"
+                    : "Konfirmasi barang diterima/diserahkan"}
                 </button>
               )}
             </>
           )}
           {canRequestReturn && (
             <>
-              <p className="small">Barang siap dikembalikan? Ajukan pengembalian supaya pemilik bisa mengonfirmasi.</p>
+              <p className="small">
+                Barang siap dikembalikan? Ajukan pengembalian supaya pemilik
+                bisa mengonfirmasi.
+              </p>
               <button
                 type="button"
                 className="btn block"
@@ -96,7 +116,10 @@ export default function TransactionActions({
           )}
           {canConfirmReturn && (
             <>
-              <p className="small">Peminjam sudah mengajukan pengembalian. Konfirmasi setelah barang kamu terima kembali.</p>
+              <p className="small">
+                Peminjam sudah mengajukan pengembalian. Konfirmasi setelah
+                barang kamu terima kembali.
+              </p>
               <button
                 type="button"
                 className="btn block"
@@ -116,8 +139,16 @@ export default function TransactionActions({
       {canDispute && (
         <div className="action-panel danger-zone">
           <h2>Ada kendala?</h2>
-          <p className="small">Buka permasalahan jika barang tidak sesuai atau ada masalah lain. Transaksi akan ditahan untuk ditinjau.</p>
-          <button type="button" className="btn coral block" disabled={busy} onClick={openDispute}>
+          <p className="small">
+            Buka permasalahan jika barang tidak sesuai atau ada masalah lain.
+            Transaksi akan ditahan untuk ditinjau.
+          </p>
+          <button
+            type="button"
+            className="btn coral block"
+            disabled={busy}
+            onClick={openDispute}
+          >
             <AlertTriangle size={16} aria-hidden="true" />
             {busy ? "Memproses…" : "Minta bantuan / laporkan permasalahan"}
           </button>

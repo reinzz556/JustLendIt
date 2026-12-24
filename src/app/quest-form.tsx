@@ -34,7 +34,13 @@ export function QuestForm() {
         <legend>Barang</legend>
         <label>
           Judul Quest
-          <input name="title" required minLength={3} maxLength={120} placeholder="Butuh bor listrik untuk rak buku" />
+          <input
+            name="title"
+            required
+            minLength={3}
+            maxLength={120}
+            placeholder="Butuh bor listrik untuk rak buku"
+          />
         </label>
         <div className="form-grid">
           <label>
@@ -52,11 +58,23 @@ export function QuestForm() {
         </div>
         <label>
           Deskripsi
-          <textarea name="description" required minLength={10} maxLength={2000} rows={4} />
+          <textarea
+            name="description"
+            required
+            minLength={10}
+            maxLength={2000}
+            rows={4}
+          />
         </label>
         <label>
           Alasan meminjam
-          <textarea name="reason" required minLength={3} maxLength={500} rows={2} />
+          <textarea
+            name="reason"
+            required
+            minLength={3}
+            maxLength={500}
+            rows={2}
+          />
         </label>
       </fieldset>
 
@@ -72,7 +90,9 @@ export function QuestForm() {
             <input name="returnDate" type="date" required />
           </label>
         </div>
-        <p className="helper">Durasi maksimal 90 hari dan tanggal mulai tidak boleh di masa lalu.</p>
+        <p className="helper">
+          Durasi maksimal 90 hari dan tanggal mulai tidak boleh di masa lalu.
+        </p>
       </fieldset>
 
       <fieldset className="form-section">
@@ -87,7 +107,10 @@ export function QuestForm() {
             ))}
           </select>
         </label>
-        <p className="helper">Quest dibagikan berdasarkan lokasi perkiraan di profilmu. Lokasi privat tidak dikirim ke pengguna lain.</p>
+        <p className="helper">
+          Quest dibagikan berdasarkan lokasi perkiraan di profilmu. Lokasi
+          privat tidak dikirim ke pengguna lain.
+        </p>
       </fieldset>
 
       {error && (
@@ -125,12 +148,16 @@ export function ItemForm() {
       });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error);
-      const files = (form.elements.namedItem("files") as HTMLInputElement).files;
+      const files = (form.elements.namedItem("files") as HTMLInputElement)
+        .files;
       if (files?.length) {
         const fd = new FormData();
         fd.set("itemId", j.item.id);
         for (const f of Array.from(files)) fd.append("files", f);
-        const up = await fetch("/api/items/images", { method: "POST", body: fd });
+        const up = await fetch("/api/items/images", {
+          method: "POST",
+          body: fd,
+        });
         const uj = await up.json();
         if (!up.ok) throw new Error(uj.error);
       }
@@ -166,7 +193,11 @@ export function ItemForm() {
         <div className="form-grid">
           <label>
             Kondisi barang
-            <input name="condition" required placeholder="Contoh: baik, ada gores kecil" />
+            <input
+              name="condition"
+              required
+              placeholder="Contoh: baik, ada gores kecil"
+            />
           </label>
           <label>
             Aturan peminjaman
@@ -175,8 +206,15 @@ export function ItemForm() {
         </div>
         <label>
           Foto (maksimal 4, 5 MB/foto)
-          <input type="file" name="files" accept="image/jpeg,image/png,image/webp" multiple />
-          <span className="helper">Format JPEG, PNG, atau WebP. Foto diubah otomatis ke WebP.</span>
+          <input
+            type="file"
+            name="files"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+          />
+          <span className="helper">
+            Format JPEG, PNG, atau WebP. Foto diubah otomatis ke WebP.
+          </span>
         </label>
       </fieldset>
 
@@ -185,11 +223,23 @@ export function ItemForm() {
         <div className="form-grid">
           <label>
             Durasi minimum (hari)
-            <input name="minDays" type="number" min="1" max="90" defaultValue="1" />
+            <input
+              name="minDays"
+              type="number"
+              min="1"
+              max="90"
+              defaultValue="1"
+            />
           </label>
           <label>
             Durasi maksimum (hari)
-            <input name="maxDays" type="number" min="1" max="90" defaultValue="14" />
+            <input
+              name="maxDays"
+              type="number"
+              min="1"
+              max="90"
+              defaultValue="14"
+            />
           </label>
         </div>
       </fieldset>
@@ -204,7 +254,10 @@ export function ItemForm() {
             ))}
           </select>
         </label>
-        <p className="helper">Barang memakai lokasi perkiraan di profilmu. Koordinat privat tidak ditampilkan ke publik.</p>
+        <p className="helper">
+          Barang memakai lokasi perkiraan di profilmu. Koordinat privat tidak
+          ditampilkan ke publik.
+        </p>
       </fieldset>
 
       {error && (

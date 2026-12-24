@@ -13,7 +13,10 @@ export default function Radar({
   pins?: RadarPin[];
 }) {
   return (
-    <div className={`radar${variant === "decor" ? " radar-decor" : ""}`} aria-hidden="true">
+    <div
+      className={`radar${variant === "decor" ? " radar-decor" : ""}`}
+      aria-hidden="true"
+    >
       <div className="radar-scene">
         <span className="radar-shadow" />
         <div className="radar-dish">
@@ -31,8 +34,19 @@ export default function Radar({
               <line className="radar-axis" x1="65" y1="65" x2="335" y2="335" />
               <line className="radar-axis" x1="335" y1="65" x2="65" y2="335" />
               <g className="radar-sweep">
-                <path d="M200 200 L200 10 A190 190 0 0 1 335 52 Z" fill="var(--cyan)" opacity="0.13" />
-                <line x1="200" y1="200" x2="200" y2="10" stroke="var(--lime)" strokeWidth="2" />
+                <path
+                  d="M200 200 L200 10 A190 190 0 0 1 335 52 Z"
+                  fill="var(--cyan)"
+                  opacity="0.13"
+                />
+                <line
+                  x1="200"
+                  y1="200"
+                  x2="200"
+                  y2="10"
+                  stroke="var(--lime)"
+                  strokeWidth="2"
+                />
               </g>
               <circle cx="200" cy="200" r="4" fill="var(--lime)" />
             </svg>

@@ -86,7 +86,6 @@ export default async function LegalLayout({
           </Link>
         </div>
       </main>
-
     </div>
   );
 }

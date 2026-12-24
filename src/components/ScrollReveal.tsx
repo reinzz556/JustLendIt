@@ -43,7 +43,12 @@ export default function ScrollReveal() {
       waiting.add(el);
     }
 
-    function play(el: Element, delay: number, duration: number, distance: number) {
+    function play(
+      el: Element,
+      delay: number,
+      duration: number,
+      distance: number,
+    ) {
       el.classList.remove("reveal-wait");
       waiting.delete(el);
       const anim = el.animate(
@@ -51,7 +56,7 @@ export default function ScrollReveal() {
           { opacity: 0, transform: `translateY(${distance}px)` },
           { opacity: 1, transform: "translateY(0)" },
         ],
-        { duration, delay, easing: EASING, fill: "backwards" }
+        { duration, delay, easing: EASING, fill: "backwards" },
       );
       animations.push(anim);
     }
@@ -71,14 +76,18 @@ export default function ScrollReveal() {
           const visible = entries
             .filter((entry) => entry.isIntersecting)
             .map((entry) => entry.target)
-            .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+            .sort((a, b) =>
+              a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
+                ? -1
+                : 1,
+            );
           if (!visible.length) return;
           visible.forEach((el, index) => {
             observer.unobserve(el);
             play(el, Math.min(index, 5) * CHILD_STAGGER, CHILD_DURATION, 22);
           });
         },
-        { rootMargin: "0px 0px -7% 0px", threshold: 0.08 }
+        { rootMargin: "0px 0px -7% 0px", threshold: 0.08 },
       );
       observers.push(childObserver);
 
@@ -92,7 +101,12 @@ export default function ScrollReveal() {
         for (const child of children) {
           const rect = child.getBoundingClientRect();
           if (rect.top < viewportBottom() * 0.96 && rect.bottom > 0) {
-            play(child, baseDelay + Math.min(sequence, 6) * CHILD_STAGGER, CHILD_DURATION, 22);
+            play(
+              child,
+              baseDelay + Math.min(sequence, 6) * CHILD_STAGGER,
+              CHILD_DURATION,
+              22,
+            );
             sequence += 1;
           } else {
             observeChild(child);
@@ -105,7 +119,11 @@ export default function ScrollReveal() {
           const visible = entries
             .filter((entry) => entry.isIntersecting)
             .map((entry) => entry.target)
-            .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+            .sort((a, b) =>
+              a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
+                ? -1
+                : 1,
+            );
           if (!visible.length) return;
           visible.forEach((root, index) => {
             observer.unobserve(root);
@@ -115,7 +133,7 @@ export default function ScrollReveal() {
             if (children.length) revealChildren(children, delay + 140);
           });
         },
-        { rootMargin: "0px 0px -8% 0px", threshold: 0.05 }
+        { rootMargin: "0px 0px -8% 0px", threshold: 0.05 },
       );
       observers.push(rootObserver);
 

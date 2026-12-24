@@ -1,25 +1,62 @@
 import Link from "next/link";
-import { Bell, ClipboardList, Compass, House, MessageCircle, Package, Shield, UserRound } from "lucide-react";
+import {
+  Bell,
+  ClipboardList,
+  Compass,
+  House,
+  MessageCircle,
+  Package,
+  Shield,
+  UserRound,
+} from "lucide-react";
 import LogoutButton from "@/app/logout-button";
 import BottomNav from "@/components/BottomNav";
 
-type ActiveKey = "dashboard" | "quests" | "items" | "transactions" | "chat" | "notifications" | "profile" | "admin";
+type ActiveKey =
+  | "dashboard"
+  | "quests"
+  | "items"
+  | "transactions"
+  | "chat"
+  | "notifications"
+  | "profile"
+  | "admin";
 
-const NAV: { key: ActiveKey; href: string; label: string; icon: typeof House }[] = [
+const NAV: {
+  key: ActiveKey;
+  href: string;
+  label: string;
+  icon: typeof House;
+}[] = [
   { key: "dashboard", href: "/dashboard", label: "Beranda", icon: House },
   { key: "quests", href: "/quests", label: "Quest", icon: Compass },
   { key: "items", href: "/items", label: "Barang", icon: Package },
-  { key: "transactions", href: "/transactions", label: "Transaksi", icon: ClipboardList },
+  {
+    key: "transactions",
+    href: "/transactions",
+    label: "Transaksi",
+    icon: ClipboardList,
+  },
   { key: "chat", href: "/chat", label: "Chat", icon: MessageCircle },
   { key: "profile", href: "/profile", label: "Profil", icon: UserRound },
 ];
 
-export default function AppHeader({ active, role }: { active?: ActiveKey; role?: string }) {
+export default function AppHeader({
+  active,
+  role,
+}: {
+  active?: ActiveKey;
+  role?: string;
+}) {
   return (
     <>
       <header className="appheader">
         <div className="header-inner">
-          <Link className="brand" href="/dashboard" aria-label="Just Lend It — Beranda">
+          <Link
+            className="brand"
+            href="/dashboard"
+            aria-label="Just Lend It — Beranda"
+          >
             <span className="brandmark" aria-hidden="true">
               <img src="/brand/logo.png" alt="" />
             </span>

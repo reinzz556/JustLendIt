@@ -12,8 +12,16 @@ const ITEMS = [
 ];
 
 function isActive(pathname: string, href: string) {
-  if (href === "/quests") return pathname === "/quests" || (pathname.startsWith("/quests/") && pathname !== "/quests/new");
-  if (href === "/items") return pathname === "/items" || (pathname.startsWith("/items/") && pathname !== "/items/new");
+  if (href === "/quests")
+    return (
+      pathname === "/quests" ||
+      (pathname.startsWith("/quests/") && pathname !== "/quests/new")
+    );
+  if (href === "/items")
+    return (
+      pathname === "/items" ||
+      (pathname.startsWith("/items/") && pathname !== "/items/new")
+    );
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 

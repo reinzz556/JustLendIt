@@ -3,7 +3,13 @@
 import { useState } from "react";
 import { Archive, EyeOff, RotateCcw } from "lucide-react";
 
-export default function ItemActions({ id, status }: { id: string; status: string }) {
+export default function ItemActions({
+  id,
+  status,
+}: {
+  id: string;
+  status: string;
+}) {
   const [msg, setM] = useState("");
   const [busy, setB] = useState(false);
 
@@ -28,15 +34,27 @@ export default function ItemActions({ id, status }: { id: string; status: string
   return (
     <div className="action-panel">
       <h2>Kelola ketersediaan</h2>
-      <p className="small">Perbarui status barang supaya tetangga tahu apakah barang bisa dipinjam.</p>
+      <p className="small">
+        Perbarui status barang supaya tetangga tahu apakah barang bisa dipinjam.
+      </p>
       <div className="stack" style={{ gap: 10 }}>
         {status === "AVAILABLE" ? (
-          <button type="button" className="btn secondary block" disabled={busy} onClick={() => setStatus("UNAVAILABLE")}>
+          <button
+            type="button"
+            className="btn secondary block"
+            disabled={busy}
+            onClick={() => setStatus("UNAVAILABLE")}
+          >
             <EyeOff size={16} aria-hidden="true" />
             Tandai tidak tersedia
           </button>
         ) : status === "UNAVAILABLE" ? (
-          <button type="button" className="btn secondary block" disabled={busy} onClick={() => setStatus("AVAILABLE")}>
+          <button
+            type="button"
+            className="btn secondary block"
+            disabled={busy}
+            onClick={() => setStatus("AVAILABLE")}
+          >
             <RotateCcw size={16} aria-hidden="true" />
             Aktifkan kembali
           </button>
@@ -48,7 +66,12 @@ export default function ItemActions({ id, status }: { id: string; status: string
           className="btn coral block"
           disabled={busy}
           onClick={() => {
-            if (confirm("Arsipkan barang ini? Barang tidak akan tampil lagi di daftar barangmu.")) setStatus("ARCHIVED");
+            if (
+              confirm(
+                "Arsipkan barang ini? Barang tidak akan tampil lagi di daftar barangmu.",
+              )
+            )
+              setStatus("ARCHIVED");
           }}
         >
           <Archive size={16} aria-hidden="true" />

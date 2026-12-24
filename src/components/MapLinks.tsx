@@ -30,7 +30,11 @@ export default function MapLinks({
   label?: string;
 }) {
   return (
-    <div className="map-actions" role="group" aria-label={label ? `Peta lokasi ${label}` : "Peta lokasi"}>
+    <div
+      className="map-actions"
+      role="group"
+      aria-label={label ? `Peta lokasi ${label}` : "Peta lokasi"}
+    >
       <button
         type="button"
         className="btn secondary map-btn"

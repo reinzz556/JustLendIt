@@ -23,3 +23,7 @@ prisma/data/*.repo.db-shm
 # OS/editor noise
 .DS_Store
 *.swp
+
+# Database snapshots (never commit)
+prisma/data/*.repo.db
+prisma/data/*.db
